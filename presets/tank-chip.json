@@ -94,10 +94,11 @@
     "volume": 0.35,
     "road": {
         "squeal": {
-            "level": 0.35,
+            "level": 0.45,
             "pitch": 900,
-            "warble": 0.1,
-            "warbleRate": 25,
+            "tone": 0.15,
+            "warble": 0.35,
+            "warbleRate": 22,
             "slipFull": 0.2
         },
         "roll": {

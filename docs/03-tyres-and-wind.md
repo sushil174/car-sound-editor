@@ -117,3 +117,12 @@ The same drive, sliding off onto dirt instead, crunched (0.84) with only a littl
 - **Slip per axle,** as the playground measures it.
 - **The tank's and bulldozer's tracks** have no slip, so they don't squeal. Their own clatter is a later step.
 - **No splashes or thumps yet.** Landings, hits and water splashes are one-shots, the next step.
+
+> **Later change (after step 11): squeal as hiss, not a tone.** The squeal was a thin square wave whose pitch wandered randomly 25 times a second and rose as the slide grew. That sounded like a small animal screaming. Measured, it was 97% pure tone, wandering between 1633 and 1764 Hz.
+>
+> Now it's mostly noise, the "shhh" of rubber scrubbing:
+> - The noise is clocked at 5× `pitch`, with the rumble below half of `pitch` taken out.
+> - A little steady square at `pitch` sits under it. `tone` sets the share: 0.15 by default, 0 for all hiss, 1 for the old tone (without the wandering).
+> - The pitch no longer moves at all. `warble` is now **judder**: the volume dips by that much, `warbleRate` times a second, like a tyre catching and letting go. The heavy vehicles judder slower (22 Hz) than the light ones (28 Hz).
+>
+> The same slide now measures 21% tonal, with no steady pitch, at about the same loudness.

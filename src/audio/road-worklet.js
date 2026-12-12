@@ -11,9 +11,11 @@ class RoadProcessor extends AudioWorkletProcessor {
         this.p = options.processorOptions.road;
         this.now = Object.fromEntries(PARAMS.map((n) => [n, 0]));
         this.squealPhase = 0;
-        this.warble = 0;
-        this.warbleTarget = 0;
-        this.warbleClock = 0;
+        this.judderPhase = 0;
+        this.hissClock = 0;
+        this.hiss = 1;
+        this.hissLfsr = 1;
+        this.hissHp = 0;
         this.lfsr = 1;
         this.rollClock = 0;
         this.rollValue = 0;
@@ -37,14 +39,22 @@ class RoadProcessor extends AudioWorkletProcessor {
             for (const name of PARAMS) now[name] += (parameters[name][0] - now[name]) * smooth;
             const speed = now.speed, contact = now.contact;
 
-            if (--this.warbleClock <= 0) {
-                this.warbleClock = sr / p.squeal.warbleRate;
-                this.warbleTarget = Math.random() * 2 - 1;
+            // Sliding rubber: mostly noise, a little steady tone, chattering in volume (stick and slip).
+            const sq = p.squeal;
+            this.hissClock += sq.pitch * 5 / sr;
+            while (this.hissClock >= 1) {
+                this.hissClock -= 1;
+                const bit = (this.hissLfsr ^ (this.hissLfsr >> 1)) & 1;
+                this.hissLfsr = (this.hissLfsr >> 1) | (bit << 14);
+                this.hiss = this.hissLfsr & 1 ? 1 : -1;
             }
-            this.warble += (this.warbleTarget - this.warble) * 0.01;
-            const f = p.squeal.pitch * (1 + 0.2 * now.squeal + p.squeal.warble * this.warble);
-            this.squealPhase = (this.squealPhase + f / sr) % 1;
-            const squeal = (this.squealPhase < 0.25 ? 1 : -1) * q(p.squeal.level) * now.squeal;
+            this.hissHp += (this.hiss - this.hissHp) * (1 - Math.exp(-2 * Math.PI * sq.pitch * 0.5 / sr));
+            this.squealPhase = (this.squealPhase + sq.pitch / sr) % 1;
+            this.judderPhase = (this.judderPhase + sq.warbleRate / sr) % 1;
+            const judder = 1 - sq.warble * (this.judderPhase < 0.5 ? 1 : 0);
+            const toneShare = sq.tone ?? 0.15;
+            const rubber = (1 - toneShare) * (this.hiss - this.hissHp) + toneShare * (this.squealPhase < 0.5 ? 1 : -1);
+            const squeal = rubber * judder * q(sq.level) * now.squeal;
 
             this.rollClock += p.roll.pitch * now.rollPitch * (0.2 + speed / 20) * 1000 / sr;
             while (this.rollClock >= 1) {
