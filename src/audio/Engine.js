@@ -1,11 +1,13 @@
 const WORKLETS = [
     new URL('./engine-worklet.js', import.meta.url),
     new URL('./chip-worklet.js', import.meta.url),
+    new URL('./thump-worklet.js', import.meta.url),
 ];
 const loaded = new WeakSet();
 
-// style 'pulse': the physical model (engine-worklet); 'chip': 8-bit (chip-worklet).
-export const processorFor = (preset) => (preset.style === 'chip' ? 'chip' : 'engine');
+// style 'pulse': step 1's model (engine-worklet); 'chip': 8-bit (chip-worklet); 'thump': step 13 (thump-worklet).
+const PROCESSORS = { chip: 'chip', thump: 'thump' };
+export const processorFor = (preset) => PROCESSORS[preset.style] ?? 'engine';
 
 export class Engine {
     static async create(ctx, preset) {

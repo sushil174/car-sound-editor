@@ -14,7 +14,7 @@ const RATE = 44100;
 const RUNTIME = [
     'VehicleSound.js', 'road.js', 'shots.js', 'extras.js', 'gearbox.js',
     ...['Engine', 'Road', 'Shots', 'Extras', 'Listener', 'Master'].map((n) => `audio/${n}.js`),
-    ...['engine', 'chip', 'road', 'shots', 'extras', 'listener'].map((n) => `audio/${n}-worklet.js`),
+    ...['engine', 'chip', 'thump', 'road', 'shots', 'extras', 'listener'].map((n) => `audio/${n}-worklet.js`),
 ];
 const TAIL = 0.05;
 

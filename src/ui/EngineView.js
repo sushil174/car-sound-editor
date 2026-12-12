@@ -75,7 +75,8 @@ export class EngineView {
         c.save();
         c.translate(shakeX, shakeY);
         const layout = this.#layout(preset);
-        const load = (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3) + (1 - (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3)) * th;
+        const offLoad = preset.thump?.offLoad ?? preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3;
+        const load = offLoad + (1 - offLoad) * th;
         this.#intake(c, th, rpm, redline, dt, layout);
         if (preset.turbo?.level > 0 || preset.turbo?.blowOff > 0) this.#turbo(c, layout, boost, blowOff, dt);
         if (preset.supercharger?.level > 0) this.#blower(c, layout, rpm, redline, shownRevs, dt);
@@ -181,15 +182,16 @@ export class EngineView {
     }
 
     #pipeEnds(preset) {
-        const length = preset.pipe?.length ?? 1.6;
-        const offset = preset.pipe?.bankOffset ?? 0;
+        const pipe = preset.pipe ?? preset.thump?.pipe;
+        const length = pipe?.length ?? 1.6;
+        const offset = pipe?.bankOffset ?? 0;
         const toUnits = (m) => Math.min(9, 2 + m * 2.5);
         return [toUnits(length), toUnits(length + offset)];
     }
 
     #exhaust(c, layout, preset, load, dt, th, rpm) {
         const ends = this.#pipeEnds(preset);
-        const cutoff = preset.muffler?.cutoff ?? preset.chip?.tone ?? 1000;
+        const cutoff = preset.muffler?.cutoff ?? preset.thump?.tone ?? preset.chip?.tone ?? 1000;
         const mufflerH = Math.min(3, 1 + 800 / cutoff);
         for (let b = 0; b < layout.banks; b++) {
             const y = 2 + b * 1.4;
@@ -205,8 +207,9 @@ export class EngineView {
             c.fillStyle = C.dark;
             c.fillRect(end + 2.5, y - 0.2, 1.2, 0.4);
             c.fillStyle = C.grey;
-            if (b === 0) c.fillText(`exhaust ${preset.pipe ? preset.pipe.length.toFixed(1) + ' m' : ''}`, layout.right + 0.2, y - 0.6);
-            else if (preset.pipe) c.fillText(`bank 2 +${preset.pipe.bankOffset.toFixed(1)} m`, layout.right + 0.2, y - 0.6);
+            const pipe = preset.pipe ?? preset.thump?.pipe;
+            if (b === 0) c.fillText(`exhaust ${pipe ? pipe.length.toFixed(1) + ' m' : ''}`, layout.right + 0.2, y - 0.6);
+            else if (pipe) c.fillText(`bank 2 +${pipe.bankOffset.toFixed(1)} m`, layout.right + 0.2, y - 0.6);
             if (b === 0) c.fillText(preset.muffler ? `muffler ${Math.round(cutoff)} Hz` : `tone ${Math.round(cutoff)} Hz`, end - 0.5, y - mufflerH / 2 - 0.3);
         }
 
@@ -218,7 +221,7 @@ export class EngineView {
             if (p.x >= end) {
                 this.puffs.splice(i, 1);
                 this.smoke.push({ x: end, y, r: 0.3 * p.size, life: 1, size: p.size });
-                const crackle = preset.chip?.crackle ?? preset.crackle ?? 0;
+                const crackle = preset.thump?.burble ?? preset.chip?.crackle ?? preset.crackle ?? 0;
                 if (th < 0.05 && rpm > 3500 && Math.random() < crackle * 0.3) this.pop = 0.08;
                 continue;
             }

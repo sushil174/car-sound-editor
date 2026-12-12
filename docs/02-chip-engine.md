@@ -112,3 +112,5 @@ The loudness stayed about the same. To bring the grit back, raise **Tone** (1600
 - **Still only the engine.** Tyres, squeal, wind and the one-shots come next, in the same 8-bit style.
 - **The presets are a first guess,** to tune by ear.
 - **Mono,** and no export yet.
+
+> **Later change (step 13):** the 8-bit style is no longer the default: it was the most tiring part of the sound. The thump engine ([13-thump-engine.md](13-thump-engine.md)) replaces it for every vehicle. The 8-bit presets stay in the list.

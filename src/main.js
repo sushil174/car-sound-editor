@@ -170,7 +170,58 @@ function chipSliders() {
     ], changed);
 }
 
+function thumpSliders() {
+    const p = preset, t = preset.thump;
+    sliders($('sliders'), [
+        'Engine',
+        { target: p, key: 'idleRpm', label: 'Idle (rpm)', min: 400, max: 1500, step: 50 },
+        { target: p, key: 'redline', label: 'Redline (rpm)', min: 2000, max: 12000, step: 100 },
+        'Thump (one per firing)',
+        { target: t, key: 'pitchStart', label: 'Pitch at the start (Hz, brighter up)', min: 40, max: 1500, step: 10 },
+        { target: t, key: 'pitchEnd', label: 'Pitch it falls to (Hz)', min: 20, max: 500, step: 5 },
+        { target: t, key: 'sweep', label: 'Fall time (ms)', min: 0.5, max: 40, step: 0.5 },
+        { target: t, key: 'decay', label: 'Length (ms)', min: 0.5, max: 40, step: 0.5 },
+        { target: t, key: 'shape', label: 'Fullness (rounder ← → fuller)', min: 0.1, max: 6, step: 0.1 },
+        { target: t, key: 'body', label: 'Body (the push, carries the beat)', min: 0, max: 2, step: 0.05 },
+        { target: t, key: 'bodyLength', label: 'Body length (ms)', min: 1, max: 30, step: 0.5 },
+        { target: t, key: 'click', label: 'Click on the attack', min: 0, max: 1, step: 0.05 },
+        { target: t, key: 'clickTone', label: 'Click tone (Hz)', min: 200, max: 5000, step: 50 },
+        { target: t, key: 'rpmPitch', label: 'Pitch up with rpm ×', min: 0, max: 2, step: 0.05 },
+        { target: t, key: 'bite', label: 'Pitch up with throttle ×', min: 0, max: 1, step: 0.05 },
+        'Life',
+        { target: t, key: 'jitter', label: 'Jitter per firing', min: 0, max: 0.1, step: 0.005 },
+        { target: t, key: 'lope', label: 'Extra jitter at idle (lope)', min: 0, max: 0.3, step: 0.01 },
+        { target: t, key: 'bankDetune', label: 'Second bank pitch +', min: 0, max: 0.3, step: 0.01 },
+        'Exhaust pipe',
+        { target: t.pipe, key: 'length', label: 'Length (m)', min: 0.3, max: 5, step: 0.05 },
+        { target: t.pipe, key: 'bankOffset', label: 'Second bank longer by (m)', min: 0, max: 1, step: 0.05 },
+        { target: t.pipe, key: 'feedback', label: 'Resonance', min: 0, max: 0.9, step: 0.01 },
+        { target: t.pipe, key: 'damping', label: 'Damping', min: 0, max: 0.95, step: 0.01 },
+        'Intake and mechanics',
+        { target: t.intake, key: 'level', label: 'Intake roar (with throttle)', min: 0, max: 1, step: 0.01 },
+        { target: t.intake, key: 'tone', label: 'Intake tone (Hz)', min: 100, max: 3000, step: 10 },
+        { target: t.mechanical, key: 'level', label: 'Mechanical ticking', min: 0, max: 0.5, step: 0.01 },
+        { target: t.mechanical, key: 'tone', label: 'Ticking tone (Hz)', min: 200, max: 4000, step: 50 },
+        'Load',
+        { target: t, key: 'offLoad', label: 'Off-throttle level', min: 0, max: 1, step: 0.05 },
+        { target: t, key: 'idleLevel', label: 'Idle level', min: 0, max: 1, step: 0.05 },
+        { target: t, key: 'offTone', label: 'Off-throttle brightness', min: 0.1, max: 1, step: 0.05 },
+        { target: t, key: 'burble', label: 'Burble off throttle', min: 0, max: 1, step: 0.05 },
+        'Colour',
+        { target: t, key: 'grit', label: 'Grit', min: 0, max: 2, step: 0.05 },
+        { target: t, key: 'gritLoad', label: 'More grit with throttle', min: 0, max: 2, step: 0.05 },
+        { target: t, key: 'presence', label: 'Presence lift', min: 0, max: 2, step: 0.05 },
+        { target: t, key: 'presenceTone', label: 'Presence at (Hz)', min: 300, max: 3000, step: 10 },
+        { target: t, key: 'tone', label: 'Tone (rolls off above, Hz)', min: 500, max: 8000, step: 50 },
+        { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+        ...extrasSliders(),
+        ...roadSliders(),
+        ...shotSliders(),
+    ], changed);
+}
+
 function presetSliders() {
+    if (preset.style === 'thump') return thumpSliders();
     if (preset.style === 'chip') return chipSliders();
     const p = preset;
     sliders($('sliders'), [
