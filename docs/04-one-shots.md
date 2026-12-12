@@ -150,3 +150,14 @@ The recording has 18 impacts. Merging made them 8 sounds, and the four bump stop
 > | 25 m/s | 1.00 | 0.91 | 386 ms |
 >
 > The test buttons now have a car bump (4 m/s), hit (12 m/s) and crash (25 m/s).
+
+> **Later change: props by what they are.** Each prop sound was one plain beep: the cone a 600 Hz square, the barrel the ringing "saucepan" metal sound. Now each material is a pair of layers, modelled on the thing itself:
+>
+> | Material | Props | Layers |
+> |---|---|---|
+> | plastic | cone (4 kg) | a short hollow **tok**; above strength 0.3, a noisy **skitter** as it's knocked away. Full strength at 8 m/s. |
+> | metal | barrel (a 60 kg steel drum), anything unknown | a quick metallic **clank**, then a low hollow **drum** ringing at 150 Hz |
+> | wood | crate, box | a **knock**; above 0.5, a **splinter** of noise |
+> | stone | rock, wall | a deep **thud**; above 0.3, **grit**. Full strength at 10 m/s. |
+>
+> At 3 m/s and 10 m/s with Car 8-bit, the cone lasts 18 and 124 ms, the barrel 97 and 250 ms, the crate 24 and 85 ms, and the rock 49 and 156 ms. A rollover now uses the vehicle crash at strength 0.6, instead of the metal sound.

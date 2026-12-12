@@ -191,46 +191,105 @@
             "level": 0.25
         },
         "impact": {
-            "wood": {
-                "wave": "square",
-                "pitch": 320,
-                "drop": 0.5,
-                "length": 120,
-                "noise": 0.5,
-                "noisePitch": 3000,
-                "metallic": 0,
-                "level": 0.7
-            },
-            "metal": {
-                "wave": "square",
-                "pitch": 420,
-                "drop": 0.8,
-                "length": 300,
-                "noise": 0.45,
-                "noisePitch": 6000,
-                "metallic": 1,
-                "level": 0.8
-            },
-            "stone": {
-                "wave": "triangle",
-                "pitch": 200,
-                "drop": 0.4,
-                "length": 180,
-                "noise": 0.6,
-                "noisePitch": 2500,
-                "metallic": 0,
-                "level": 0.85
-            },
-            "plastic": {
-                "wave": "square",
-                "pitch": 600,
-                "drop": 0.6,
-                "length": 70,
-                "noise": 0.3,
-                "noisePitch": 5000,
-                "metallic": 0,
-                "level": 0.4
-            },
+            "wood": [
+                {
+                    "name": "knock",
+                    "wave": "triangle",
+                    "pitch": 220,
+                    "drop": 0.5,
+                    "length": 90,
+                    "noise": 0.35,
+                    "noisePitch": 2500,
+                    "metallic": 0,
+                    "level": 0.7
+                },
+                {
+                    "name": "splinter",
+                    "from": 0.5,
+                    "wave": "square",
+                    "pitch": 400,
+                    "drop": 0.6,
+                    "length": 140,
+                    "noise": 0.95,
+                    "noisePitch": 6000,
+                    "metallic": 0,
+                    "level": 0.35
+                }
+            ],
+            "metal": [
+                {
+                    "name": "clank",
+                    "wave": "square",
+                    "pitch": 900,
+                    "drop": 0.6,
+                    "length": 40,
+                    "noise": 0.6,
+                    "noisePitch": 7000,
+                    "metallic": 1,
+                    "level": 0.35
+                },
+                {
+                    "name": "drum",
+                    "wave": "triangle",
+                    "pitch": 150,
+                    "drop": 0.9,
+                    "length": 300,
+                    "noise": 0.1,
+                    "noisePitch": 1000,
+                    "metallic": 0,
+                    "level": 0.8
+                }
+            ],
+            "stone": [
+                {
+                    "name": "thud",
+                    "wave": "triangle",
+                    "pitch": 90,
+                    "drop": 0.5,
+                    "length": 160,
+                    "noise": 0.45,
+                    "noisePitch": 1200,
+                    "metallic": 0,
+                    "level": 0.9
+                },
+                {
+                    "name": "grit",
+                    "from": 0.3,
+                    "wave": "square",
+                    "pitch": 300,
+                    "drop": 0.7,
+                    "length": 120,
+                    "noise": 1,
+                    "noisePitch": 4000,
+                    "metallic": 0,
+                    "level": 0.3
+                }
+            ],
+            "plastic": [
+                {
+                    "name": "tok",
+                    "wave": "triangle",
+                    "pitch": 380,
+                    "drop": 0.5,
+                    "length": 45,
+                    "noise": 0.5,
+                    "noisePitch": 6000,
+                    "metallic": 0,
+                    "level": 0.5
+                },
+                {
+                    "name": "skitter",
+                    "from": 0.3,
+                    "wave": "square",
+                    "pitch": 500,
+                    "drop": 0.8,
+                    "length": 160,
+                    "noise": 0.9,
+                    "noisePitch": 3000,
+                    "metallic": 0,
+                    "level": 0.2
+                }
+            ],
             "vehicle": [
                 {
                     "name": "thud",
