@@ -125,3 +125,5 @@ The recording has 18 impacts. Merging made them 8 sounds, and the four bump stop
 - **The material is from the name only,** not where or how something was hit: a scrape along a wall is a series of hits.
 - **No splashes:** driving into water has no event of its own yet.
 - **Mono**, like the rest.
+
+> **Later change (step 7):** a shot can carry `at` (seconds, in the audio context's time). The worklet holds it until then. Offline drive renders use this to schedule every event up front; see [07-export.md](07-export.md).

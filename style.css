@@ -130,3 +130,18 @@ input[type=file] {
 .slider output {
     color: #29adff;
 }
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+#diff {
+    margin: 8px 0;
+    color: #c2c3c7;
+}
+
+#flip.on {
+    background: #ffa300;
+    color: #000000;
+}

@@ -6,13 +6,23 @@ class ShotsProcessor extends AudioWorkletProcessor {
         this.sr = sampleRate;
         this.p = options.processorOptions.shots;
         this.voices = [];
+        this.waiting = [];
         this.lp1 = 0;
         this.lp2 = 0;
-        for (const shot of options.processorOptions.fire ?? []) this.#start(shot);
+        this.#queue(options.processorOptions.fire ?? []);
         this.port.onmessage = ({ data }) => {
             if (data.shots) this.p = data.shots;
-            for (const shot of data.fire ?? []) this.#start(shot);
+            this.#queue(data.fire ?? []);
         };
+    }
+
+    // A shot with `at` (seconds) waits for that time: offline renders schedule a whole drive up front.
+    #queue(shots) {
+        for (const shot of shots) {
+            if (shot.at > currentTime) this.waiting.push(shot);
+            else this.#start(shot);
+        }
+        this.waiting.sort((a, b) => a.at - b.at);
     }
 
     #start({ recipe: r, strength: s }) {
@@ -27,6 +37,7 @@ class ShotsProcessor extends AudioWorkletProcessor {
     }
 
     process(_inputs, outputs) {
+        while (this.waiting.length && this.waiting[0].at <= currentTime) this.#start(this.waiting.shift());
         const out = outputs[0][0];
         const sr = this.sr, p = this.p;
         const tone = 1 - Math.exp(-2 * Math.PI * p.tone / sr);

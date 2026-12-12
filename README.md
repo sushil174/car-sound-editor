@@ -1,6 +1,6 @@
 # Car Sound Editor
 
-Designs vehicle sounds by synthesizing them from the physics of [car-playground](https://github.com/sushil174/car-playground): engine rpm, throttle, gear, and later the tyres, landings and hits. Sounds are tuned with sliders while a recorded or live drive plays. Later it exports them as sound files for the games.
+Designs vehicle sounds by synthesizing them from the physics of [car-playground](https://github.com/sushil174/car-playground): engine rpm, throttle, gear, and later the tyres, landings and hits. Sounds are tuned with sliders while a recorded or live drive plays. Two versions can be flipped between with A/B. **Export sounds.zip** saves the presets and the one-shot WAVs for the games.
 
 Plain JS and Web Audio. No build step and no libraries, like the playground.
 

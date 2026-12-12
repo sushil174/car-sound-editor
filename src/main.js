@@ -8,6 +8,7 @@ import { sliders } from './ui/Sliders.js';
 import { drawSpectrum } from './ui/Spectrum.js';
 import { drawTimeline, seekOnClick } from './ui/Timeline.js';
 import { EngineView } from './ui/EngineView.js';
+import { exportBundle, renderDrive, wav, download, slug } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,6 +28,7 @@ const shots = () => preset.shots ?? DEFAULT_SHOTS;
 const maker = new ShotMaker();
 const engineView = new EngineView(document.getElementById('engine'));
 let lastShot = '-';
+let compare = null;   // { a, b, on: 'a' | 'b' }: preset is always compare[on]
 
 function applyPreset() {
     audio?.engine.setPreset(preset);
@@ -120,7 +122,7 @@ function chipSliders() {
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
         ...roadSliders(),
         ...shotSliders(),
-    ], applyPreset);
+    ], changed);
 }
 
 function presetSliders() {
@@ -155,7 +157,7 @@ function presetSliders() {
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
         ...roadSliders(),
         ...shotSliders(),
-    ], applyPreset);
+    ], changed);
 }
 
 function manualSliders() {
@@ -173,6 +175,7 @@ function manualSliders() {
 }
 
 function choosePreset(p) {
+    compare = null;
     preset = structuredClone(p);
     $('presets').value = p.name;
     manual.rpm = Math.max(manual.rpm, preset.idleRpm);
@@ -180,6 +183,45 @@ function choosePreset(p) {
     manualSliders();
     if (audio && audio.engine.processor !== processorFor(preset)) swapEngine();
     applyPreset();
+    drawCompare();
+}
+
+function pin() {
+    compare = { a: structuredClone(preset), b: preset, on: 'b' };
+    drawCompare();
+}
+
+function flip() {
+    if (!compare) return;
+    compare.on = compare.on === 'a' ? 'b' : 'a';
+    preset = compare[compare.on];
+    presetSliders();
+    manualSliders();
+    if (audio && audio.engine.processor !== processorFor(preset)) swapEngine();
+    applyPreset();
+    drawCompare();
+}
+
+function differences(a, b, path = '') {
+    if (typeof a === 'object' && a && typeof b === 'object' && b && !Array.isArray(a)) {
+        const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+        return [...keys].flatMap((k) => differences(a[k], b[k], path ? `${path}.${k}` : k));
+    }
+    return JSON.stringify(a) === JSON.stringify(b) ? [] : [`${path}  ${JSON.stringify(a)} → ${JSON.stringify(b)}`];
+}
+
+function drawCompare() {
+    $('flip').disabled = !compare;
+    $('flip').textContent = compare ? `Playing ${compare.on.toUpperCase()}` : 'A/B';
+    $('flip').classList.toggle('on', compare?.on === 'a');
+    if (!compare) { $('diff').textContent = 'Pin a copy as A, then change sliders: B is your edit, the B key flips.'; return; }
+    const d = differences(compare.a, compare.b);
+    $('diff').textContent = d.length ? `A → B:\n${d.slice(0, 12).join('\n')}${d.length > 12 ? `\n…and ${d.length - 12} more` : ''}` : 'A and B are the same so far';
+}
+
+function changed() {
+    applyPreset();
+    if (compare) drawCompare();
 }
 
 async function swapEngine() {
@@ -275,7 +317,7 @@ function drawReadout() {
     const firing = now.rpm / 120 * preset.firing.length;
     $('readout').textContent = [
         `audio     ${audio ? audio.ctx.state : 'press Start audio'}${muted ? '  MUTED' : ''}`,
-        `preset    ${preset.name}`,
+        `preset    ${preset.name}${compare ? `  (${compare.on.toUpperCase()})` : ''}`,
         `vehicle   ${now.vehicle ?? '-'}`,
         `rpm       ${Math.round(now.rpm)}`,
         `throttle  ${(now.throttle * 100).toFixed(0)}%`,
@@ -343,11 +385,29 @@ $('load').addEventListener('change', async () => {
 window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
     if (e.code === 'Space' && recording) { recording.playing = !recording.playing; e.preventDefault(); }
+    if (e.code === 'KeyB') flip();
     if (e.code === 'KeyM') {
         muted = !muted;
         if (audio) audio.master.gain.value = muted ? 0 : 1;
     }
 });
+$('pin').addEventListener('click', pin);
+$('flip').addEventListener('click', flip);
+
+async function busy(button, work) {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Rendering…';
+    try { await work(); } catch (e) { alert(e.message); } finally { button.disabled = false; button.textContent = label; }
+}
+$('export').addEventListener('click', () => busy($('export'), async () => {
+    const list = presets.map((p) => (p.name === preset.name ? preset : p));
+    download(await exportBundle(list, mode === 'recording' ? recording?.data : null, preset), 'sounds.zip');
+}));
+$('render').addEventListener('click', () => busy($('render'), async () => {
+    if (!recording) throw new Error('Load a recording first');
+    download(new Blob([wav(await renderDrive(recording.data, preset))], { type: 'audio/wav' }), `drive-${slug(preset.name)}.wav`);
+}));
 seekOnClick($('timeline'), () => (mode === 'recording' ? recording : null));
 const TESTS = {
     landing: { type: 'landing', speed: 6 }, 'bump stop': { type: 'bumpStop' }, shift: { type: 'shift', from: 2, to: 3 },
@@ -365,11 +425,12 @@ for (const [label, event] of Object.entries(TESTS)) {
 fillPresetList();
 presetSliders();
 manualSliders();
+drawCompare();
 requestAnimationFrame(frame);
 
 window.editor = {
     get preset() { return preset; }, get audio() { return audio; }, get now() { return now; },
-    presets, startAudio, setMode, choosePreset,
+    presets, startAudio, setMode, choosePreset, pin, flip, get compare() { return compare; },
     loadRecording(data) { recording = new Recording(data); recording.playing = true; now.vehicle = null; maker.reset(); },
     get lastShot() { return lastShot; },
 };

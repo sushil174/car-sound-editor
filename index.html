@@ -22,6 +22,7 @@
                 <button id="play">Play</button>
                 <label><input type="checkbox" id="loop" checked> loop</label>
             </div>
+            <button id="render">Save drive as WAV</button>
         </div>
         <div id="live" hidden>
             <p>Listening for the playground. In it, press O.</p>
@@ -32,6 +33,7 @@
         <pre id="readout"></pre>
         <h3>Keys</h3>
         <pre>Space  play / pause the recording
+B      flip between A and B
 M      mute</pre>
     </aside>
     <main>
@@ -46,6 +48,12 @@ M      mute</pre>
             <button id="save">Save</button>
             <label class="button">Load <input type="file" id="load" accept=".json,application/json" hidden></label>
         </div>
+        <div class="row">
+            <button id="pin">Pin as A</button>
+            <button id="flip">A/B</button>
+        </div>
+        <pre id="diff"></pre>
+        <button id="export">Export sounds.zip</button>
         <div id="sliders"></div>
     </aside>
     <script type="module" src="src/main.js"></script>
