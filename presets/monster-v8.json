@@ -1,0 +1,15 @@
+{
+    "name": "Monster truck V8",
+    "vehicle": "Monster",
+    "seed": 8,
+    "idleRpm": 800,
+    "redline": 6800,
+    "firing": [[0, 0], [90, 1], [180, 1], [270, 0], [360, 1], [450, 0], [540, 0], [630, 1]],
+    "pulse": { "pitch": 160, "decay": 3.5, "noise": 0.35, "offLoad": 0.25, "variation": 0.15, "jitter": 0.1, "bite": 0.8, "lope": 0.7 },
+    "pipe": { "length": 1.8, "bankOffset": 0.4, "reflection": 0.55, "damping": 0.4 },
+    "muffler": { "cutoff": 700, "open": 2 },
+    "intake": { "level": 0.12, "pitch": 500 },
+    "crackle": 0.5,
+    "drive": 2,
+    "volume": 0.5
+}

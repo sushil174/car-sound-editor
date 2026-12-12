@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Car Sound Editor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <aside id="source" class="panel">
+        <h2>Car Sound Editor</h2>
+        <button id="start">Start audio</button>
+        <h3>Source</h3>
+        <div id="modes">
+            <label><input type="radio" name="mode" value="manual" checked> by hand</label>
+            <label><input type="radio" name="mode" value="recording"> recording</label>
+            <label><input type="radio" name="mode" value="live"> live</label>
+        </div>
+        <div id="manual"></div>
+        <div id="recording" hidden>
+            <input type="file" id="file" accept=".json,application/json">
+            <div class="row">
+                <button id="play">Play</button>
+                <label><input type="checkbox" id="loop" checked> loop</label>
+            </div>
+        </div>
+        <div id="live" hidden>
+            <p>Listening for the playground. In it, press O.</p>
+        </div>
+        <h3>Now</h3>
+        <pre id="readout"></pre>
+        <h3>Keys</h3>
+        <pre>Space  play / pause the recording
+M      mute</pre>
+    </aside>
+    <main>
+        <canvas id="spectrum"></canvas>
+        <canvas id="timeline"></canvas>
+    </main>
+    <aside id="preset" class="panel">
+        <h2>Preset</h2>
+        <select id="presets"></select>
+        <div class="row">
+            <button id="save">Save</button>
+            <label class="button">Load <input type="file" id="load" accept=".json,application/json" hidden></label>
+        </div>
+        <div id="sliders"></div>
+    </aside>
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

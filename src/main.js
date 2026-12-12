@@ -1,0 +1,221 @@
+import { Engine } from './audio/Engine.js';
+import { Recording, Live } from './sources.js';
+import { sliders } from './ui/Sliders.js';
+import { drawSpectrum } from './ui/Spectrum.js';
+import { drawTimeline, seekOnClick } from './ui/Timeline.js';
+
+const $ = (id) => document.getElementById(id);
+
+const files = await (await fetch('presets/index.json')).json();
+const presets = await Promise.all(files.map(async (f) => (await fetch(`presets/${f}`)).json()));
+let preset = structuredClone(presets[0]);
+
+const manual = { rpm: preset.idleRpm, throttle: 0 };
+let mode = 'manual';
+let recording = null;
+let live = null;
+let audio = null;     // { ctx, engine, master, analyser }
+let muted = false;
+const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '' };
+
+function presetSliders() {
+    const p = preset;
+    sliders($('sliders'), [
+        'Engine',
+        { target: p, key: 'idleRpm', label: 'Idle (rpm)', min: 400, max: 1500, step: 50 },
+        { target: p, key: 'redline', label: 'Redline (rpm)', min: 3000, max: 12000, step: 100 },
+        'Pulses (one per firing)',
+        { target: p.pulse, key: 'pitch', label: 'Pitch (Hz)', min: 40, max: 1000, step: 5 },
+        { target: p.pulse, key: 'decay', label: 'Decay (ms)', min: 0.3, max: 10, step: 0.1 },
+        { target: p.pulse, key: 'noise', label: 'Noise', min: 0, max: 1, step: 0.05 },
+        { target: p.pulse, key: 'bite', label: 'Bite (pitch up with throttle)', min: 0, max: 2, step: 0.05 },
+        { target: p.pulse, key: 'offLoad', label: 'Off-throttle strength', min: 0, max: 1, step: 0.05 },
+        { target: p.pulse, key: 'variation', label: 'Cylinder variation', min: 0, max: 0.5, step: 0.01 },
+        { target: p.pulse, key: 'jitter', label: 'Jitter', min: 0, max: 0.5, step: 0.01 },
+        { target: p.pulse, key: 'lope', label: 'Lope (lumpy idle)', min: 0, max: 2, step: 0.05 },
+        'Exhaust',
+        { target: p.pipe, key: 'length', label: 'Pipe length (m)', min: 0.2, max: 4, step: 0.05 },
+        { target: p.pipe, key: 'bankOffset', label: 'Second bank longer by (m)', min: 0, max: 1.5, step: 0.05 },
+        { target: p.pipe, key: 'reflection', label: 'Pipe resonance', min: 0, max: 0.95, step: 0.01 },
+        { target: p.pipe, key: 'damping', label: 'Pipe damping', min: 0, max: 0.95, step: 0.01 },
+        { target: p.muffler, key: 'cutoff', label: 'Muffler (Hz)', min: 100, max: 5000, step: 10 },
+        { target: p.muffler, key: 'open', label: 'Opens with throttle ×', min: 0, max: 5, step: 0.1 },
+        { target: p, key: 'crackle', label: 'Crackle off throttle', min: 0, max: 1, step: 0.05 },
+        'Intake',
+        { target: p.intake, key: 'level', label: 'Level', min: 0, max: 1, step: 0.01 },
+        { target: p.intake, key: 'pitch', label: 'Pitch (Hz)', min: 100, max: 3000, step: 10 },
+        'Output',
+        { target: p, key: 'drive', label: 'Drive (saturation)', min: 0.1, max: 8, step: 0.1 },
+        { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+    ], () => audio?.engine.setPreset(preset));
+}
+
+function manualSliders() {
+    sliders($('manual'), [
+        { target: manual, key: 'rpm', label: 'rpm', min: 0, max: preset.redline, step: 10 },
+        { target: manual, key: 'throttle', label: 'Throttle', min: 0, max: 1, step: 0.01 },
+    ]);
+}
+
+function choosePreset(p) {
+    preset = structuredClone(p);
+    $('presets').value = p.name;
+    manual.rpm = Math.max(manual.rpm, preset.idleRpm);
+    presetSliders();
+    manualSliders();
+    audio?.engine.setPreset(preset);
+}
+
+function fillPresetList() {
+    $('presets').replaceChildren(...presets.map((p) => new Option(p.name, p.name)));
+    $('presets').value = preset.name;
+}
+
+// A recording or live drive switches to the preset made for its vehicle.
+function followVehicle(name) {
+    if (!name || name === now.vehicle) return;
+    now.vehicle = name;
+    const match = presets.find((p) => p.vehicle === name);
+    if (match && match.name !== preset.name) choosePreset(match);
+}
+
+async function startAudio() {
+    if (audio) {
+        if (audio.ctx.state === 'running') await audio.ctx.suspend();
+        else await audio.ctx.resume();
+        $('start').textContent = audio.ctx.state === 'running' ? 'Pause audio' : 'Resume audio';
+        $('start').classList.toggle('on', audio.ctx.state === 'running');
+        return;
+    }
+    const ctx = new AudioContext();
+    const engine = await Engine.create(ctx, preset);
+    const master = ctx.createGain();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 8192;
+    analyser.smoothingTimeConstant = 0.6;
+    engine.connect(master).connect(analyser).connect(ctx.destination);
+    master.gain.value = muted ? 0 : 1;
+    audio = { ctx, engine, master, analyser };
+    $('start').textContent = 'Pause audio';
+    $('start').classList.add('on');
+}
+
+function setMode(next) {
+    mode = next;
+    for (const id of ['manual', 'recording', 'live']) $(id).hidden = id !== mode;
+    if (mode === 'live' && !live) live = new Live();
+    if (mode !== 'live' && live) { live.close(); live = null; }
+    now.vehicle = null;
+}
+
+function read(frame, idle) {
+    if (!frame) return null;
+    return {
+        rpm: frame.rpm ?? idle,
+        throttle: frame.throttle ?? 0,
+        gear: frame.gear ?? null,
+        speed: frame.speed ?? 0,
+        note: frame.rpm === undefined ? 'no engine in this vehicle (no gearbox): idling' : '',
+    };
+}
+
+function tick(dt) {
+    let state = null;
+    if (mode === 'manual') {
+        state = { rpm: manual.rpm, throttle: manual.throttle, gear: null, speed: 0, note: '' };
+    } else if (mode === 'recording' && recording) {
+        recording.advance(dt);
+        followVehicle(recording.vehicleAt(recording.t));
+        state = read(recording.frame, preset.idleRpm);
+    } else if (mode === 'live' && live) {
+        followVehicle(live.vehicle);
+        state = read(live.frame, preset.idleRpm) ?? { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, note: 'waiting for the playground (press O there)' };
+    }
+    if (state) Object.assign(now, state);
+    audio?.engine.set(now.rpm, now.throttle);
+}
+
+function drawReadout() {
+    const firing = now.rpm / 120 * preset.firing.length;
+    $('readout').textContent = [
+        `audio     ${audio ? audio.ctx.state : 'press Start audio'}${muted ? '  MUTED' : ''}`,
+        `preset    ${preset.name}`,
+        `vehicle   ${now.vehicle ?? '-'}`,
+        `rpm       ${Math.round(now.rpm)}`,
+        `throttle  ${(now.throttle * 100).toFixed(0)}%`,
+        `gear      ${now.gear === null ? '-' : now.gear < 0 ? 'R' : now.gear}`,
+        `speed     ${(now.speed * 3.6).toFixed(0)} km/h`,
+        `firing    ${firing.toFixed(0)} Hz (${preset.firing.length} cyl)`,
+        ...(mode === 'live' && live ? [`live      ${live.frames} frames`] : []),
+        ...(now.note ? [now.note] : []),
+    ].join('\n');
+}
+
+let last = performance.now();
+function frame(time) {
+    const dt = Math.min(0.1, (time - last) / 1000);
+    last = time;
+    tick(dt);
+    drawReadout();
+    const firing = now.rpm / 120 * preset.firing.length;
+    drawSpectrum($('spectrum'), audio?.analyser, [
+        { f: firing, color: '#ffa300', label: 'firing' },
+        { f: firing / 2, color: '#ff77a8', label: '½' },
+    ]);
+    drawTimeline($('timeline'), mode === 'recording' ? recording : null, preset.redline);
+    $('play').textContent = recording?.playing ? 'Pause' : 'Play';
+    requestAnimationFrame(frame);
+}
+
+$('start').addEventListener('click', startAudio);
+for (const radio of document.querySelectorAll('input[name=mode]')) radio.addEventListener('change', () => setMode(radio.value));
+$('presets').addEventListener('change', () => choosePreset(presets.find((p) => p.name === $('presets').value)));
+$('file').addEventListener('change', async () => {
+    const file = $('file').files[0];
+    if (!file) return;
+    try {
+        recording = new Recording(JSON.parse(await file.text()));
+        recording.loop = $('loop').checked;
+        recording.playing = true;
+        now.vehicle = null;
+    } catch (e) {
+        alert(`${file.name}: ${e.message}`);
+    }
+});
+$('play').addEventListener('click', () => { if (recording) recording.playing = !recording.playing; });
+$('loop').addEventListener('change', () => { if (recording) recording.loop = $('loop').checked; });
+$('save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(preset, null, 4)], { type: 'application/json' }));
+    a.download = `${preset.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+    a.click();
+});
+$('load').addEventListener('change', async () => {
+    const file = $('load').files[0];
+    if (!file) return;
+    const p = JSON.parse(await file.text());
+    const i = presets.findIndex((q) => q.name === p.name);
+    if (i >= 0) presets[i] = p; else presets.push(p);
+    fillPresetList();
+    choosePreset(p);
+});
+window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+    if (e.code === 'Space' && recording) { recording.playing = !recording.playing; e.preventDefault(); }
+    if (e.code === 'KeyM') {
+        muted = !muted;
+        if (audio) audio.master.gain.value = muted ? 0 : 1;
+    }
+});
+seekOnClick($('timeline'), () => (mode === 'recording' ? recording : null));
+
+fillPresetList();
+presetSliders();
+manualSliders();
+requestAnimationFrame(frame);
+
+window.editor = {
+    get preset() { return preset; }, get audio() { return audio; }, get now() { return now; },
+    presets, startAudio, setMode, choosePreset,
+    loadRecording(data) { recording = new Recording(data); recording.playing = true; now.vehicle = null; },
+};

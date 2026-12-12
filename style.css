@@ -1,0 +1,117 @@
+html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    font: 12px monospace;
+    color: #fff1e8;
+}
+
+body {
+    display: flex;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#spectrum {
+    flex: 1;
+    min-height: 0;
+}
+
+#timeline {
+    flex: none;
+    height: 160px;
+    cursor: pointer;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+}
+
+.panel {
+    flex: none;
+    width: 240px;
+    padding: 12px;
+    overflow-y: auto;
+    background: #1d2b53;
+}
+
+.panel h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.panel h3 {
+    margin: 16px 0 8px;
+    font-size: 12px;
+    color: #ffa300;
+}
+
+.panel pre, .panel p {
+    margin: 0;
+    font: inherit;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+#modes label {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0;
+}
+
+button, .button, select {
+    font: inherit;
+    color: #fff1e8;
+    background: #7e2553;
+    border: none;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+select {
+    width: 100%;
+    background: #000000;
+}
+
+#start {
+    width: 100%;
+    padding: 8px;
+    background: #008751;
+}
+
+#start.on {
+    background: #5f574f;
+}
+
+input[type=file] {
+    width: 100%;
+    font: inherit;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-bottom: 6px;
+}
+
+.slider input {
+    grid-column: 1 / 3;
+    width: 100%;
+}
+
+.slider output {
+    color: #29adff;
+}
