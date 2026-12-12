@@ -49,3 +49,9 @@ These were measured offline from Car 8-bit with the voices on their own:
 - **Gear whine:** 900 Hz at 100 km/h and 450 Hz at 50 km/h, exactly as set.
 
 The first version was filtered by the chip's tone (3500 Hz), which muffled a 4 kHz whistle to almost nothing. The extras now have their own filter at 9 kHz.
+
+> **Later change: the whistles are off.** The turbo whistle, supercharger whine and gear whine were tones sitting above the engine, and they were the whistling you kept hearing. All twelve presets now have them at level 0, and so do the defaults. The blow-off "pssh" stays on the presets that had a turbo (car, truck, tow truck, 6x6, tank, bulldozer). It now works without the whistle: boost is tracked whenever `level` or `blowOff` is above 0, and the engine view's turbo shows in that case too.
+>
+> The tyre squeal's `tone` is 0 as well, so a slide is all hiss ([step 3's later change](03-tyres-and-wind.md)).
+>
+> Measured at 80% of the redline, full throttle and 90 km/h, the extras are silent (RMS 0.000). On lifting, the car and truck give their pssh (RMS 0.07), and the monster truck stays silent. The voices and sliders are still there, to bring any of it back.

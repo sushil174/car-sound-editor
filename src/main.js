@@ -413,7 +413,7 @@ function drawReadout() {
         `surface   ${now.surface}`,
         `squeal    ${now.road ? (now.road.squeal * 100).toFixed(0) : 0}%`,
         `last      ${lastShot}`,
-        `boost     ${preset.turbo.level > 0 ? `${Math.round((audio?.extras.boost ?? 0) * 100)}%` : '-'}`,
+        `boost     ${preset.turbo.level > 0 || preset.turbo.blowOff > 0 ? `${Math.round((audio?.extras.boost ?? 0) * 100)}%` : '-'}`,
         `listener  ${listen.from === 'car' ? 'in the car' : `${listen.from} ${listen.distance.toFixed(0)} m, pitch ×${listen.pitch.toFixed(3)}`}${listen.room === 'open' ? '' : `, ${listen.room}`}`,
         ...(mode === 'live' && live ? [`live      ${live.frames} frames`] : []),
         ...(now.note ? [now.note] : []),

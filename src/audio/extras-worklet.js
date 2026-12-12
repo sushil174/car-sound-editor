@@ -59,7 +59,7 @@ class ExtrasProcessor extends AudioWorkletProcessor {
             const th = this.throttle;
             let x = 0;
 
-            if (turbo.level > 0) {
+            if (turbo.level > 0 || turbo.blowOff > 0) {
                 const target = th * Math.max(0, Math.min(1, (this.rpm - boostFrom) / (full - boostFrom)));
                 if (th > 0.6 && this.boost > 0.35) this.armed = true;
                 if (this.armed && th < 0.2) {

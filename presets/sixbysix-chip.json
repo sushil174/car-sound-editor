@@ -77,7 +77,7 @@
         "squeal": {
             "level": 0.35,
             "pitch": 900,
-            "tone": 0.15,
+            "tone": 0,
             "warble": 0.35,
             "warbleRate": 22,
             "slipFull": 0.2
@@ -342,7 +342,7 @@
         }
     },
     "turbo": {
-        "level": 0.12,
+        "level": 0,
         "spool": 1.0,
         "boostRpm": 1200,
         "minPitch": 600,
@@ -352,11 +352,11 @@
         "flutter": 0
     },
     "supercharger": {
-        "level": 0.0,
+        "level": 0,
         "pitch": 2000
     },
     "gearWhine": {
-        "level": 0.17,
+        "level": 0,
         "pitch": 450,
         "reverse": 2
     },

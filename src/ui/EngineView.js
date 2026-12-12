@@ -77,7 +77,7 @@ export class EngineView {
         const layout = this.#layout(preset);
         const load = (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3) + (1 - (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3)) * th;
         this.#intake(c, th, rpm, redline, dt, layout);
-        if (preset.turbo?.level > 0) this.#turbo(c, layout, boost, blowOff, dt);
+        if (preset.turbo?.level > 0 || preset.turbo?.blowOff > 0) this.#turbo(c, layout, boost, blowOff, dt);
         if (preset.supercharger?.level > 0) this.#blower(c, layout, rpm, redline, shownRevs, dt);
         this.#exhaust(c, layout, preset, load, dt, th, rpm);
         this.#block(c, layout);
