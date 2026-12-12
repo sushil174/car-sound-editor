@@ -82,7 +82,7 @@ export function soundsJson(presets) {
 }
 
 export async function renderShot(recipe, strength, shots, rate = RATE) {
-    const seconds = recipe.length / 1000 + TAIL;
+    const seconds = Math.max(...[].concat(recipe).map((r) => r.length)) / 1000 + TAIL;
     const ctx = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
     const node = await Shots.create(ctx, shots, [{ recipe, strength }]);
     node.connect(ctx.destination);

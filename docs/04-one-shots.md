@@ -127,3 +127,7 @@ The recording has 18 impacts. Merging made them 8 sounds, and the four bump stop
 - **Mono**, like the rest.
 
 > **Later change (step 7):** a shot can carry `at` (seconds, in the audio context's time). The worklet holds it until then. Offline drive renders use this to schedule every event up front; see [07-export.md](07-export.md).
+
+> **Later change (after step 11): vehicle crashes.** A hit on another vehicle used the `metal` recipe, which rang like a saucepan, not a crash. Now `impact.vehicle` is a list of three recipes played together as layers: a low triangle **thud** for the weight, a noisy **crunch** for the bodywork, and a short high metallic **debris** tinkle. Heavy vehicles' thuds are lower and longer (75 Hz, 320 ms) than light ones' (110 Hz, 250 ms). Any recipe can now be a list, and each layer gets its own sliders (e.g. "Sound: hit vehicle, crunch").
+>
+> Whether it was a vehicle comes from the impact's new `vehicle` flag (playground step 27), or for older recordings from the vehicle's name. Vehicles pushed together hit again every few steps, so vehicle hits merge over 0.25 s instead of 0.04 s: one crash, not a rattle.

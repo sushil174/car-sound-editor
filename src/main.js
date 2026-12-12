@@ -55,13 +55,13 @@ function play(event, t) {
 
 function shotSliders() {
     const s = shots();
-    const recipe = (title, r) => [
+    const recipe = (title, r) => (Array.isArray(r) ? r.flatMap((layer) => recipe(`${title}, ${layer.name}`, layer)) : [
         title,
         { target: r, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
         { target: r, key: 'pitch', label: 'Pitch (Hz)', min: 30, max: 3000, step: 10 },
         { target: r, key: 'length', label: 'Length (ms)', min: 10, max: 1000, step: 5 },
         { target: r, key: 'noise', label: 'Noise', min: 0, max: 1, step: 0.05 },
-    ];
+    ]);
     return [
         ...recipe('Sound: landing', s.landing),
         ...recipe('Sound: bump stop', s.bumpStop),

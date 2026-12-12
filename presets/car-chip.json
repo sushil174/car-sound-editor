@@ -209,7 +209,42 @@
                 "noisePitch": 5000,
                 "metallic": 0,
                 "level": 0.4
-            }
+            },
+            "vehicle": [
+                {
+                    "name": "thud",
+                    "wave": "triangle",
+                    "pitch": 110,
+                    "drop": 0.4,
+                    "length": 250,
+                    "noise": 0.25,
+                    "noisePitch": 1500,
+                    "metallic": 0,
+                    "level": 0.9
+                },
+                {
+                    "name": "crunch",
+                    "wave": "square",
+                    "pitch": 260,
+                    "drop": 0.5,
+                    "length": 180,
+                    "noise": 0.85,
+                    "noisePitch": 5000,
+                    "metallic": 0,
+                    "level": 0.6
+                },
+                {
+                    "name": "debris",
+                    "wave": "square",
+                    "pitch": 1800,
+                    "drop": 0.9,
+                    "length": 90,
+                    "noise": 0.3,
+                    "noisePitch": 9000,
+                    "metallic": 1,
+                    "level": 0.15
+                }
+            ]
         }
     },
     "turbo": {
