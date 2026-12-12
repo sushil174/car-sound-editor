@@ -15,6 +15,7 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [9](09-listener.md) | Where you're listening from | In the car, chasing, or trackside as it drives past: delay by distance (so Doppler for free), quieter and duller far away; echo for street, tunnel, garage |
 | [10](10-sound-package.md) | The sound package | The export's `sound/` folder: sounds.json plus the code that plays it (`VehicleSound`), a drop-in for any web game; the playground uses it |
 | [11](11-every-vehicle.md) | Every vehicle | A sound-only gearbox for vehicles without one (rpm from speed and throttle, shifts and clicks); 8-bit presets for the motorbike, tuk-tuk, pickup, truck, tow truck, 6x6, tank and bulldozer |
+| [12](12-easier-on-the-ears.md) | Easier on the ears | A master low-pass and compressor on the whole mix; softer firing attacks, less fizz, lower whistles; same loudness with a third less spike and treble |
 
 ## Files
 
@@ -27,6 +28,7 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [src/audio/Engine.js](../src/audio/Engine.js) | A worklet as an audio node, picked by the preset's style: rpm and throttle in, sound out (steps 1, 2) |
 | [src/audio/extras-worklet.js](../src/audio/extras-worklet.js), [Extras.js](../src/audio/Extras.js), [src/extras.js](../src/extras.js) | Turbo, blow-off, supercharger and gear whine; their defaults; a frame into their inputs (step 8) |
 | [src/audio/listener-worklet.js](../src/audio/listener-worklet.js), [Listener.js](../src/audio/Listener.js) | The listener: delay by distance, volume, air, echo; the rooms (step 9) |
+| [src/audio/Master.js](../src/audio/Master.js) | The whole mix, last: low-pass and compressor (step 12) |
 | [src/audio/road-worklet.js](../src/audio/road-worklet.js), [Road.js](../src/audio/Road.js) | Tyres and wind: squeal, rolling, crunch, wind (step 3) |
 | [src/road.js](../src/road.js) | A telemetry frame into the tyre sound's inputs; the default surfaces (step 3) |
 | [src/audio/shots-worklet.js](../src/audio/shots-worklet.js), [Shots.js](../src/audio/Shots.js) | One-shots: a pitch-dropping tone and noise burst per recipe, now or at a set time (steps 4, 7) |

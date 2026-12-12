@@ -53,7 +53,7 @@ class ChipProcessor extends AudioWorkletProcessor {
         const targetRpm = parameters.rpm[0], targetThrottle = parameters.throttle[0];
         const smooth = 1 - Math.exp(-1 / (0.02 * sr));
         const chugFall = Math.exp(-1 / (c.chugDecay / 1000 * sr));
-        const chugRise = 1 - Math.exp(-1 / (0.0015 * sr));
+        const chugRise = 1 - Math.exp(-1 / ((c.chugAttack ?? 1.5) / 1000 * sr));
         const tone = 1 - Math.exp(-2 * Math.PI * c.tone / sr);
         const popFall = Math.exp(-1 / (0.004 * sr));
         const holdEvery = sr / c.sampleRate;

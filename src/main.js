@@ -10,6 +10,7 @@ import { drawTimeline, seekOnClick } from './ui/Timeline.js';
 import { EngineView } from './ui/EngineView.js';
 import { Extras } from './audio/Extras.js';
 import { Listener, ROOMS, SOUND_SPEED } from './audio/Listener.js';
+import { Master } from './audio/Master.js';
 import { withExtras, extrasState } from './extras.js';
 import { SoundGearbox } from './gearbox.js';
 import { exportBundle, renderDrive, wav, download, slug } from './export.js';
@@ -43,6 +44,7 @@ function applyPreset() {
     audio?.road.setRoad(road());
     audio?.shots.setShots(shots());
     audio?.extras.setPreset(preset);
+    audio?.mixer.set(preset.master);
 }
 
 function play(event, t) {
@@ -77,6 +79,10 @@ function shotSliders() {
 function extrasSliders() {
     const p = preset;
     return [
+        'Master (the whole mix, last)',
+        { target: p.master, key: 'tone', label: 'Tone (rounds off above, Hz)', min: 800, max: 16000, step: 100 },
+        { target: p.master, key: 'squash', label: 'Squash (evens out spikes)', min: 0, max: 1, step: 0.05 },
+        { target: p.master, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
         'Turbo',
         { target: p.turbo, key: 'level', label: 'Whistle level', min: 0, max: 1, step: 0.05 },
         { target: p.turbo, key: 'spool', label: 'Spool time (s)', min: 0.1, max: 3, step: 0.05 },
@@ -147,6 +153,7 @@ function chipSliders() {
         { target: c, key: 'crackleLevel', label: 'Crackle level', min: 0, max: 1, step: 0.05 },
         'Chug (a beat per firing)',
         { target: c, key: 'chugDepth', label: 'Depth', min: 0, max: 1, step: 0.05 },
+        { target: c, key: 'chugAttack', label: 'Attack (ms, softer above)', min: 0.5, max: 15, step: 0.5 },
         { target: c, key: 'chugDecay', label: 'Length (ms)', min: 1, max: 40, step: 1 },
         'Life',
         { target: c, key: 'wobble', label: 'Wobble', min: 0, max: 0.1, step: 0.005 },
@@ -303,12 +310,14 @@ async function startAudio() {
     const oneShots = await Shots.create(ctx, shots());
     const extras = await Extras.create(ctx, preset);
     const listener = await Listener.create(ctx, listen.room);
-    engine.connect(master).connect(listener.node).connect(analyser).connect(ctx.destination);
+    const mixer = new Master(ctx, preset.master);
+    engine.connect(master).connect(mixer.input);
+    mixer.output.connect(listener.node).connect(analyser).connect(ctx.destination);
     tyres.connect(master);
     oneShots.connect(master);
     extras.connect(master);
     master.gain.value = muted ? 0 : 1;
-    audio = { ctx, engine, road: tyres, shots: oneShots, extras, listener, master, analyser };
+    audio = { ctx, engine, road: tyres, shots: oneShots, extras, listener, master, mixer, analyser };
     $('start').textContent = 'Pause audio';
     $('start').classList.add('on');
 }

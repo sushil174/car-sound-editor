@@ -68,7 +68,7 @@
     "volume": 0.5,
     "road": {
         "squeal": {
-            "level": 0.45,
+            "level": 0.35,
             "pitch": 900,
             "tone": 0.15,
             "warble": 0.35,
@@ -86,7 +86,7 @@
         "wind": {
             "level": 0.15
         },
-        "tone": 5000,
+        "tone": 3000,
         "volume": 0.6,
         "surfaces": {
             "asphalt": {
@@ -152,7 +152,7 @@
         }
     },
     "shots": {
-        "tone": 4000,
+        "tone": 2600,
         "volume": 0.8,
         "landing": {
             "wave": "triangle",
@@ -335,22 +335,27 @@
         }
     },
     "turbo": {
-        "level": 0,
+        "level": 0.0,
         "spool": 0.8,
         "boostRpm": 2500,
         "minPitch": 600,
-        "pitch": 3000,
+        "pitch": 2600,
         "blowOff": 0.5,
         "blowOffLength": 300,
         "flutter": 0
     },
     "supercharger": {
-        "level": 0.15,
-        "pitch": 2600
+        "level": 0.1,
+        "pitch": 2000
     },
     "gearWhine": {
-        "level": 0.15,
+        "level": 0.1,
         "pitch": 500,
         "reverse": 2
+    },
+    "master": {
+        "tone": 2500,
+        "squash": 0.5,
+        "volume": 0.5
     }
 }

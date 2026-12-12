@@ -4,6 +4,7 @@ export const DEFAULT_EXTRAS = {
     supercharger: { level: 0, pitch: 2400 },
     gearWhine: { level: 0, pitch: 800, reverse: 2 },
     soundGears: { gears: 4, topSpeed: 40, shiftTime: 0.15 },
+    master: { tone: 2500, squash: 0.5, volume: 0.5 },
 };
 
 export function withExtras(preset) {

@@ -3,6 +3,7 @@ import { Road } from './audio/Road.js';
 import { Shots } from './audio/Shots.js';
 import { Extras } from './audio/Extras.js';
 import { Listener } from './audio/Listener.js';
+import { Master } from './audio/Master.js';
 import { DEFAULT_ROAD, roadState } from './road.js';
 import { DEFAULT_SHOTS, ShotMaker } from './shots.js';
 import { withExtras, extrasState } from './extras.js';
@@ -33,8 +34,10 @@ export class VehicleSound {
         this.gearbox = new SoundGearbox();
         this.mix = ctx.createGain();
         this.output = ctx.createGain();
+        this.master = new Master(ctx, preset.master);
         for (const part of [this.engine, this.road, this.shots, this.extras]) part.connect(this.mix);
-        this.mix.connect(this.listener.node).connect(this.output);
+        this.mix.connect(this.master.input);
+        this.master.output.connect(this.listener.node).connect(this.output);
     }
 
     connect(destination) {
@@ -61,6 +64,7 @@ export class VehicleSound {
         this.road.setRoad(next.road ?? DEFAULT_ROAD);
         this.shots.setShots(next.shots ?? DEFAULT_SHOTS);
         this.extras.setPreset(next);
+        this.master.set(next.master);
         this.maker.reset();
         this.gearbox = new SoundGearbox();
     }

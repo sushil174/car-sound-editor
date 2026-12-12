@@ -57,12 +57,12 @@
     "chip": {
         "pitch": 0.75,
         "semitones": 0,
-        "square": 0.5,
+        "square": 0.4,
         "duty": 0.9,
         "dutyLoad": -0.2,
-        "triangle": 0.7,
+        "triangle": 0.8,
         "triangleOctave": 0.5,
-        "noise": 0.15,
+        "noise": 0.105,
         "noisePitch": 6,
         "noiseShort": 0,
         "chugDepth": 0.5,
@@ -88,13 +88,14 @@
         "crackle": 0,
         "crackleLevel": 0.6,
         "bits": 5,
-        "sampleRate": 8000,
-        "tone": 2200
+        "sampleRate": 12000,
+        "tone": 1760,
+        "chugAttack": 4
     },
     "volume": 0.35,
     "road": {
         "squeal": {
-            "level": 0.45,
+            "level": 0.35,
             "pitch": 900,
             "tone": 0.15,
             "warble": 0.35,
@@ -112,7 +113,7 @@
         "wind": {
             "level": 0.15
         },
-        "tone": 5000,
+        "tone": 3000,
         "volume": 0.6,
         "surfaces": {
             "asphalt": {
@@ -178,7 +179,7 @@
         }
     },
     "shots": {
-        "tone": 4000,
+        "tone": 2600,
         "volume": 0.8,
         "landing": {
             "wave": "triangle",
@@ -361,7 +362,7 @@
         }
     },
     "turbo": {
-        "level": 0.15,
+        "level": 0.09,
         "spool": 1.5,
         "boostRpm": 1000,
         "minPitch": 400,
@@ -371,11 +372,11 @@
         "flutter": 0
     },
     "supercharger": {
-        "level": 0,
-        "pitch": 2400
+        "level": 0.0,
+        "pitch": 2000
     },
     "gearWhine": {
-        "level": 0.35,
+        "level": 0.24,
         "pitch": 300,
         "reverse": 2
     },
@@ -383,5 +384,10 @@
         "gears": 4,
         "topSpeed": 16,
         "shiftTime": 0.3
+    },
+    "master": {
+        "tone": 2500,
+        "squash": 0.5,
+        "volume": 0.5
     }
 }

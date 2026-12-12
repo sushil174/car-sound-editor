@@ -2,6 +2,7 @@ import { Engine } from './audio/Engine.js';
 import { Road } from './audio/Road.js';
 import { Shots } from './audio/Shots.js';
 import { Extras } from './audio/Extras.js';
+import { Master } from './audio/Master.js';
 import { withExtras, extrasState } from './extras.js';
 import { SoundGearbox } from './gearbox.js';
 import { DEFAULT_ROAD, roadState } from './road.js';
@@ -12,7 +13,7 @@ const RATE = 44100;
 // What a web game needs to play sounds.json: copied into the zip's sound/ folder.
 const RUNTIME = [
     'VehicleSound.js', 'road.js', 'shots.js', 'extras.js', 'gearbox.js',
-    ...['Engine', 'Road', 'Shots', 'Extras', 'Listener'].map((n) => `audio/${n}.js`),
+    ...['Engine', 'Road', 'Shots', 'Extras', 'Listener', 'Master'].map((n) => `audio/${n}.js`),
     ...['engine', 'chip', 'road', 'shots', 'extras', 'listener'].map((n) => `audio/${n}-worklet.js`),
 ];
 const TAIL = 0.05;
@@ -131,7 +132,9 @@ export async function renderDrive(data, preset, rate = RATE) {
     const tyres = await Road.create(ctx, road);
     const oneShots = await Shots.create(ctx, shots, fire);
     const extras = await Extras.create(ctx, preset);
-    for (const node of [engine, tyres, oneShots, extras]) node.connect(ctx.destination);
+    const master = new Master(ctx, withExtras(structuredClone(preset)).master);
+    for (const node of [engine, tyres, oneShots, extras]) node.connect(master.input);
+    master.output.connect(ctx.destination);
     heard.forEach((f, i) => {
         const t = i * step;
         engine.rpm.setValueAtTime(f.rpm ?? preset.idleRpm, t);
