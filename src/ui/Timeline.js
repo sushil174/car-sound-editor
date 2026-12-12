@@ -1,6 +1,6 @@
 const EVENT_COLORS = { shift: '#29adff', landing: '#ffa300', impact: '#ff004d', bumpStop: '#ffec27', rollover: '#ff77a8' };
 
-export function drawTimeline(canvas, recording, redline) {
+export function drawTimeline(canvas, recording, redline, squealOf) {
     const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
     const c = canvas.getContext('2d');
     c.fillStyle = '#1d2b53';
@@ -29,6 +29,14 @@ export function drawTimeline(canvas, recording, redline) {
     }
     c.stroke();
 
+    if (squealOf) {
+        c.fillStyle = '#ffec27';
+        for (let i = 0; i < frames.length; i += 2) {
+            const s = squealOf(frames[i]);
+            if (s > 0.02) c.fillRect(x(i * step), top + height - 3 - s * 12, Math.max(1, x(2 * step)), 2);
+        }
+    }
+
     for (const e of events) {
         const color = EVENT_COLORS[e.type];
         if (!color) continue;
@@ -38,7 +46,7 @@ export function drawTimeline(canvas, recording, redline) {
 
     c.fillStyle = '#fff1e8';
     c.fillRect(x(recording.t), 0, 2, h);
-    c.fillText(`${recording.t.toFixed(1)} / ${duration.toFixed(1)} s   rpm (green), throttle (purple), shift, landing, impact, bump stop`, 8, 14);
+    c.fillText(`${recording.t.toFixed(1)} / ${duration.toFixed(1)} s   rpm (green), throttle (purple), squeal (yellow), events`, 8, 14);
 }
 
 export function seekOnClick(canvas, getRecording) {

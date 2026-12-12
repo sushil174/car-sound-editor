@@ -1,4 +1,6 @@
 import { Engine, processorFor } from './audio/Engine.js';
+import { Road } from './audio/Road.js';
+import { DEFAULT_ROAD, SURFACES, roadState, manualRoadState } from './road.js';
 import { Recording, Live } from './sources.js';
 import { sliders } from './ui/Sliders.js';
 import { drawSpectrum } from './ui/Spectrum.js';
@@ -10,13 +12,41 @@ const files = await (await fetch('presets/index.json')).json();
 const presets = await Promise.all(files.map(async (f) => (await fetch(`presets/${f}`)).json()));
 let preset = structuredClone(presets[0]);
 
-const manual = { rpm: preset.idleRpm, throttle: 0 };
+const manual = { rpm: preset.idleRpm, throttle: 0, speed: 0, slide: 0, surface: 'asphalt' };
 let mode = 'manual';
 let recording = null;
 let live = null;
 let audio = null;     // { ctx, engine, master, analyser }
 let muted = false;
-const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '' };
+const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '', road: null, surface: '-' };
+const road = () => preset.road ?? DEFAULT_ROAD;
+
+function applyPreset() {
+    audio?.engine.setPreset(preset);
+    audio?.road.setRoad(road());
+}
+
+function roadSliders() {
+    const r = road();
+    return [
+        'Tyres: squeal',
+        { target: r.squeal, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: r.squeal, key: 'pitch', label: 'Pitch (Hz)', min: 200, max: 4000, step: 10 },
+        { target: r.squeal, key: 'warble', label: 'Warble', min: 0, max: 0.5, step: 0.01 },
+        { target: r.squeal, key: 'warbleRate', label: 'Warble rate (Hz)', min: 1, max: 60, step: 1 },
+        { target: r.squeal, key: 'slipFull', label: 'Full squeal at slip (rad)', min: 0.02, max: 0.6, step: 0.01 },
+        'Tyres: rolling and crunch',
+        { target: r.roll, key: 'level', label: 'Rolling level', min: 0, max: 1, step: 0.05 },
+        { target: r.roll, key: 'pitch', label: 'Rolling pitch ×', min: 0.1, max: 4, step: 0.05 },
+        { target: r.crunch, key: 'level', label: 'Crunch level', min: 0, max: 1, step: 0.05 },
+        { target: r.crunch, key: 'rate', label: 'Crunch rate', min: 0, max: 20, step: 0.5 },
+        'Wind',
+        { target: r.wind, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
+        'Tyres and wind: output',
+        { target: r, key: 'tone', label: 'Tone (Hz)', min: 500, max: 16000, step: 100 },
+        { target: r, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+    ];
+}
 
 function chipSliders() {
     const p = preset, c = preset.chip;
@@ -52,7 +82,8 @@ function chipSliders() {
         { target: c, key: 'sampleRate', label: 'Sample rate (Hz)', min: 2000, max: 44100, step: 100 },
         { target: c, key: 'tone', label: 'Tone (softens above, Hz)', min: 500, max: 16000, step: 100 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
-    ], () => audio?.engine.setPreset(preset));
+        ...roadSliders(),
+    ], applyPreset);
 }
 
 function presetSliders() {
@@ -85,14 +116,22 @@ function presetSliders() {
         'Output',
         { target: p, key: 'drive', label: 'Drive (saturation)', min: 0.1, max: 8, step: 0.1 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
-    ], () => audio?.engine.setPreset(preset));
+        ...roadSliders(),
+    ], applyPreset);
 }
 
 function manualSliders() {
     sliders($('manual'), [
         { target: manual, key: 'rpm', label: 'rpm', min: 0, max: preset.redline, step: 10 },
         { target: manual, key: 'throttle', label: 'Throttle', min: 0, max: 1, step: 0.01 },
+        { target: manual, key: 'speed', label: 'Speed (km/h)', min: 0, max: 200, step: 1 },
+        { target: manual, key: 'slide', label: 'Sliding', min: 0, max: 1, step: 0.01 },
     ]);
+    const surface = document.createElement('select');
+    surface.append(...SURFACES.map((s) => new Option(s, s)));
+    surface.value = manual.surface;
+    surface.addEventListener('change', () => { manual.surface = surface.value; });
+    $('manual').append(surface);
 }
 
 function choosePreset(p) {
@@ -102,7 +141,7 @@ function choosePreset(p) {
     presetSliders();
     manualSliders();
     if (audio && audio.engine.processor !== processorFor(preset)) swapEngine();
-    else audio?.engine.setPreset(preset);
+    applyPreset();
 }
 
 async function swapEngine() {
@@ -139,9 +178,11 @@ async function startAudio() {
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 8192;
     analyser.smoothingTimeConstant = 0.6;
+    const tyres = await Road.create(ctx, road());
     engine.connect(master).connect(analyser).connect(ctx.destination);
+    tyres.connect(master);
     master.gain.value = muted ? 0 : 1;
-    audio = { ctx, engine, master, analyser };
+    audio = { ctx, engine, road: tyres, master, analyser };
     $('start').textContent = 'Pause audio';
     $('start').classList.add('on');
 }
@@ -157,6 +198,8 @@ function setMode(next) {
 function read(frame, idle) {
     if (!frame) return null;
     return {
+        road: roadState(frame, road()),
+        surface: frame.wheels?.find((w) => w.touching)?.surface ?? (frame.airborne ? 'in the air' : '-'),
         rpm: frame.rpm ?? idle,
         throttle: frame.throttle ?? 0,
         gear: frame.gear ?? null,
@@ -168,7 +211,10 @@ function read(frame, idle) {
 function tick(dt) {
     let state = null;
     if (mode === 'manual') {
-        state = { rpm: manual.rpm, throttle: manual.throttle, gear: null, speed: 0, note: '' };
+        state = {
+            rpm: manual.rpm, throttle: manual.throttle, gear: null, speed: manual.speed / 3.6, note: '',
+            road: manualRoadState(manual, road()), surface: manual.surface,
+        };
     } else if (mode === 'recording' && recording) {
         recording.advance(dt);
         followVehicle(recording.vehicleAt(recording.t));
@@ -179,6 +225,7 @@ function tick(dt) {
     }
     if (state) Object.assign(now, state);
     audio?.engine.set(now.rpm, now.throttle);
+    if (now.road) audio?.road.set(now.road);
 }
 
 function drawReadout() {
@@ -192,6 +239,8 @@ function drawReadout() {
         `gear      ${now.gear === null ? '-' : now.gear < 0 ? 'R' : now.gear}`,
         `speed     ${(now.speed * 3.6).toFixed(0)} km/h`,
         `firing    ${firing.toFixed(0)} Hz (${preset.firing.length} cyl)`,
+        `surface   ${now.surface}`,
+        `squeal    ${now.road ? (now.road.squeal * 100).toFixed(0) : 0}%`,
         ...(mode === 'live' && live ? [`live      ${live.frames} frames`] : []),
         ...(now.note ? [now.note] : []),
     ].join('\n');
@@ -208,7 +257,7 @@ function frame(time) {
         { f: firing, color: '#ffa300', label: 'firing' },
         { f: firing / 2, color: '#ff77a8', label: '½' },
     ]);
-    drawTimeline($('timeline'), mode === 'recording' ? recording : null, preset.redline);
+    drawTimeline($('timeline'), mode === 'recording' ? recording : null, preset.redline, (f) => roadState(f, road()).squeal);
     $('play').textContent = recording?.playing ? 'Pause' : 'Play';
     requestAnimationFrame(frame);
 }

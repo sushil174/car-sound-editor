@@ -65,5 +65,89 @@
     },
     "crackle": 0.5,
     "drive": 2,
-    "volume": 0.5
+    "volume": 0.5,
+    "road": {
+        "squeal": {
+            "level": 0.35,
+            "pitch": 900,
+            "warble": 0.1,
+            "warbleRate": 25,
+            "slipFull": 0.2
+        },
+        "roll": {
+            "level": 0.4,
+            "pitch": 0.6
+        },
+        "crunch": {
+            "level": 0.8,
+            "rate": 4
+        },
+        "wind": {
+            "level": 0.15
+        },
+        "tone": 5000,
+        "volume": 0.6,
+        "surfaces": {
+            "asphalt": {
+                "roll": 0.5,
+                "pitch": 1,
+                "crunch": 0,
+                "squeal": 1
+            },
+            "dirt": {
+                "roll": 0.8,
+                "pitch": 0.6,
+                "crunch": 0.5,
+                "squeal": 0.15
+            },
+            "grass": {
+                "roll": 0.5,
+                "pitch": 0.4,
+                "crunch": 0.2,
+                "squeal": 0.05
+            },
+            "sand": {
+                "roll": 0.8,
+                "pitch": 0.3,
+                "crunch": 0.3,
+                "squeal": 0
+            },
+            "mud": {
+                "roll": 1,
+                "pitch": 0.2,
+                "crunch": 0.15,
+                "squeal": 0
+            },
+            "bog": {
+                "roll": 1,
+                "pitch": 0.15,
+                "crunch": 0.1,
+                "squeal": 0
+            },
+            "ice": {
+                "roll": 0.15,
+                "pitch": 1.5,
+                "crunch": 0,
+                "squeal": 0.3
+            },
+            "rock": {
+                "roll": 0.9,
+                "pitch": 0.8,
+                "crunch": 0.6,
+                "squeal": 0.5
+            },
+            "scree": {
+                "roll": 0.9,
+                "pitch": 0.7,
+                "crunch": 1,
+                "squeal": 0.1
+            },
+            "water": {
+                "roll": 1,
+                "pitch": 0.25,
+                "crunch": 0.4,
+                "squeal": 0
+            }
+        }
+    }
 }
