@@ -7,6 +7,7 @@ import { Recording, Live } from './sources.js';
 import { sliders } from './ui/Sliders.js';
 import { drawSpectrum } from './ui/Spectrum.js';
 import { drawTimeline, seekOnClick } from './ui/Timeline.js';
+import { EngineView } from './ui/EngineView.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,6 +25,7 @@ const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: n
 const road = () => preset.road ?? DEFAULT_ROAD;
 const shots = () => preset.shots ?? DEFAULT_SHOTS;
 const maker = new ShotMaker();
+const engineView = new EngineView(document.getElementById('engine'));
 let lastShot = '-';
 
 function applyPreset() {
@@ -35,6 +37,7 @@ function applyPreset() {
 function play(event, t) {
     const shot = maker.shotFor(event, shots(), t);
     if (!shot) return;
+    engineView.event(event);
     lastShot = shot.label;
     audio?.shots.fire(shot);
 }
@@ -293,6 +296,7 @@ function frame(time) {
     last = time;
     tick(dt);
     drawReadout();
+    engineView.draw(dt, { now, preset });
     const firing = now.rpm / 120 * preset.firing.length;
     drawSpectrum($('spectrum'), audio?.analyser, [
         { f: firing, color: '#ffa300', label: 'firing' },

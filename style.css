@@ -18,9 +18,14 @@ main {
     flex-direction: column;
 }
 
-#spectrum {
+#engine {
     flex: 1;
     min-height: 0;
+}
+
+#spectrum {
+    flex: none;
+    height: 140px;
 }
 
 #timeline {

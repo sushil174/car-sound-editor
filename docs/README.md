@@ -8,12 +8,13 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [2](02-chip-engine.md) | An 8-bit engine | Square, triangle and noise voices like an old console's sound chip, kept moving by a chug per firing, wobble and vibrato; 4-bit volumes, low bits and sample rate; the default style now, step 1's kept as "pulse" |
 | [3](03-tyres-and-wind.md) | Tyres and wind | Squeal from sliding, wheelspin and locked wheels; rolling and crunch per surface (asphalt squeals, dirt crunches, mud squishes); wind with speed²; all from the telemetry's wheels |
 | [4](04-one-shots.md) | One-shots | Landing thuds, bump-stop knocks, shift clicks, and hits by material (wood, metal, stone, plastic), scaled by how hard; bursts merged; played as a recording passes them or live; test buttons |
+| [5](05-engine-view.md) | The engine view | A pixel-art engine in the middle of the page: pistons on a slowed-down crank in the preset's firing order, chamber colours by stroke, throttle valve, pipes and muffler from the sliders, puffs per firing, wheel, tyre smoke, surface; bounces and shakes on one-shots |
 
 ## Files
 
 | File | What it does |
 |---|---|
-| [index.html](../index.html), [style.css](../style.css) | The page: source panel, spectrum, timeline, preset panel |
+| [index.html](../index.html), [style.css](../style.css) | The page: source panel, engine view, spectrum, timeline, preset panel |
 | [src/main.js](../src/main.js) | Wires the page together: sources, presets, audio, drawing |
 | [src/audio/engine-worklet.js](../src/audio/engine-worklet.js) | The engine synthesis, sample by sample (step 1) |
 | [src/audio/chip-worklet.js](../src/audio/chip-worklet.js) | The 8-bit engine (step 2) |
@@ -23,5 +24,6 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [src/audio/shots-worklet.js](../src/audio/shots-worklet.js), [Shots.js](../src/audio/Shots.js) | One-shots: a pitch-dropping tone and noise burst per recipe (step 4) |
 | [src/shots.js](../src/shots.js) | The one-shot recipes and materials; events into sounds, bursts merged (step 4) |
 | [src/sources.js](../src/sources.js) | A telemetry recording, played back, with the events it passes; the live telemetry channel (steps 1, 4) |
+| [src/ui/EngineView.js](../src/ui/EngineView.js) | The engine drawing, following the sound's inputs and events (step 5) |
 | [src/ui/Sliders.js](../src/ui/Sliders.js), [Spectrum.js](../src/ui/Spectrum.js), [Timeline.js](../src/ui/Timeline.js) | Sliders, the spectrum view, the recording's timeline with squeal (steps 1, 3) |
 | [presets/](../presets/) | One JSON file per engine; `index.json` lists them, the first for each vehicle is its default (steps 1, 2) |
