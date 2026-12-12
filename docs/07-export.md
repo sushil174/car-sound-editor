@@ -37,3 +37,5 @@ The zip is written by [src/export.js](../src/export.js) itself, with no library.
 ## Not here yet
 
 **Engine loops.** The engine isn't exported as audio, only as settings. The usual way to play an engine from samples is a set of loops at several rpm values, on and off throttle, crossfaded by the game. That fights the 8-bit style, which keeps moving, and the editor's synthesis can run live in the browser instead. If the Godot version needs samples, this is where they'd go.
+
+> **Later change (step 8):** drive renders include the turbo, supercharger and gear whine. Each preset in sounds.json carries `turbo`, `supercharger` and `gearWhine`, filled with level-0 defaults where missing. The render is still heard from inside the vehicle ([step 9](09-listener.md)).

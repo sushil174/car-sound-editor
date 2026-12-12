@@ -8,21 +8,27 @@ import { sliders } from './ui/Sliders.js';
 import { drawSpectrum } from './ui/Spectrum.js';
 import { drawTimeline, seekOnClick } from './ui/Timeline.js';
 import { EngineView } from './ui/EngineView.js';
+import { Extras } from './audio/Extras.js';
+import { Listener, ROOMS, SOUND_SPEED } from './audio/Listener.js';
+import { withExtras, extrasState } from './extras.js';
 import { exportBundle, renderDrive, wav, download, slug } from './export.js';
 
 const $ = (id) => document.getElementById(id);
 
 const files = await (await fetch('presets/index.json')).json();
 const presets = await Promise.all(files.map(async (f) => (await fetch(`presets/${f}`)).json()));
-let preset = structuredClone(presets[0]);
+let preset = withExtras(structuredClone(presets[0]));
 
-const manual = { rpm: preset.idleRpm, throttle: 0, speed: 0, slide: 0, surface: 'asphalt' };
+const manual = { rpm: preset.idleRpm, throttle: 0, speed: 0, slide: 0, reverse: 0, surface: 'asphalt' };
+const SIDE = 10;
+const PASS = 200;
+const listen = { from: 'car', room: 'open', spot: null, distance: 0, pitch: 1, passX: -PASS };
 let mode = 'manual';
 let recording = null;
 let live = null;
 let audio = null;     // { ctx, engine, master, analyser }
 let muted = false;
-const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '', road: null, surface: '-' };
+const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '', road: null, surface: '-', extras: null, x: 0, y: 0, z: 0, heading: 0 };
 const road = () => preset.road ?? DEFAULT_ROAD;
 const shots = () => preset.shots ?? DEFAULT_SHOTS;
 const maker = new ShotMaker();
@@ -34,6 +40,7 @@ function applyPreset() {
     audio?.engine.setPreset(preset);
     audio?.road.setRoad(road());
     audio?.shots.setShots(shots());
+    audio?.extras.setPreset(preset);
 }
 
 function play(event, t) {
@@ -61,6 +68,28 @@ function shotSliders() {
         'Sounds: output',
         { target: s, key: 'tone', label: 'Tone (Hz)', min: 500, max: 16000, step: 100 },
         { target: s, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+    ];
+}
+
+function extrasSliders() {
+    const p = preset;
+    return [
+        'Turbo',
+        { target: p.turbo, key: 'level', label: 'Whistle level', min: 0, max: 1, step: 0.05 },
+        { target: p.turbo, key: 'spool', label: 'Spool time (s)', min: 0.1, max: 3, step: 0.05 },
+        { target: p.turbo, key: 'boostRpm', label: 'Boost from (rpm)', min: 500, max: 8000, step: 100 },
+        { target: p.turbo, key: 'minPitch', label: 'Pitch, no boost (Hz)', min: 100, max: 4000, step: 10 },
+        { target: p.turbo, key: 'pitch', label: 'Pitch, full boost (Hz)', min: 500, max: 12000, step: 50 },
+        { target: p.turbo, key: 'blowOff', label: 'Blow-off level', min: 0, max: 1, step: 0.05 },
+        { target: p.turbo, key: 'blowOffLength', label: 'Blow-off length (ms)', min: 50, max: 1000, step: 10 },
+        { target: p.turbo, key: 'flutter', label: 'Flutter (stu-tu-tu)', min: 0, max: 1, step: 0.05 },
+        'Supercharger (whine with rpm)',
+        { target: p.supercharger, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: p.supercharger, key: 'pitch', label: 'Pitch at redline (Hz)', min: 200, max: 8000, step: 50 },
+        'Gear whine (with road speed)',
+        { target: p.gearWhine, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: p.gearWhine, key: 'pitch', label: 'Pitch at 100 km/h (Hz)', min: 100, max: 4000, step: 10 },
+        { target: p.gearWhine, key: 'reverse', label: 'Louder in reverse ×', min: 0, max: 4, step: 0.1 },
     ];
 }
 
@@ -120,6 +149,7 @@ function chipSliders() {
         { target: c, key: 'sampleRate', label: 'Sample rate (Hz)', min: 2000, max: 44100, step: 100 },
         { target: c, key: 'tone', label: 'Tone (softens above, Hz)', min: 500, max: 16000, step: 100 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+        ...extrasSliders(),
         ...roadSliders(),
         ...shotSliders(),
     ], changed);
@@ -155,6 +185,7 @@ function presetSliders() {
         'Output',
         { target: p, key: 'drive', label: 'Drive (saturation)', min: 0.1, max: 8, step: 0.1 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+        ...extrasSliders(),
         ...roadSliders(),
         ...shotSliders(),
     ], changed);
@@ -166,6 +197,7 @@ function manualSliders() {
         { target: manual, key: 'throttle', label: 'Throttle', min: 0, max: 1, step: 0.01 },
         { target: manual, key: 'speed', label: 'Speed (km/h)', min: 0, max: 200, step: 1 },
         { target: manual, key: 'slide', label: 'Sliding', min: 0, max: 1, step: 0.01 },
+        { target: manual, key: 'reverse', label: 'Reverse (0/1)', min: 0, max: 1, step: 1 },
     ]);
     const surface = document.createElement('select');
     surface.append(...SURFACES.map((s) => new Option(s, s)));
@@ -176,7 +208,7 @@ function manualSliders() {
 
 function choosePreset(p) {
     compare = null;
-    preset = structuredClone(p);
+    preset = withExtras(structuredClone(p));
     $('presets').value = p.name;
     manual.rpm = Math.max(manual.rpm, preset.idleRpm);
     presetSliders();
@@ -260,11 +292,14 @@ async function startAudio() {
     analyser.smoothingTimeConstant = 0.6;
     const tyres = await Road.create(ctx, road());
     const oneShots = await Shots.create(ctx, shots());
-    engine.connect(master).connect(analyser).connect(ctx.destination);
+    const extras = await Extras.create(ctx, preset);
+    const listener = await Listener.create(ctx, listen.room);
+    engine.connect(master).connect(listener.node).connect(analyser).connect(ctx.destination);
     tyres.connect(master);
     oneShots.connect(master);
+    extras.connect(master);
     master.gain.value = muted ? 0 : 1;
-    audio = { ctx, engine, road: tyres, shots: oneShots, master, analyser };
+    audio = { ctx, engine, road: tyres, shots: oneShots, extras, listener, master, analyser };
     $('start').textContent = 'Pause audio';
     $('start').classList.add('on');
 }
@@ -286,6 +321,8 @@ function read(frame, idle) {
         throttle: frame.throttle ?? 0,
         gear: frame.gear ?? null,
         speed: frame.speed ?? 0,
+        extras: extrasState(frame, idle),
+        x: frame.x ?? 0, y: frame.y ?? 0, z: frame.z ?? 0, heading: frame.heading ?? 0,
         note: frame.rpm === undefined ? 'no engine in this vehicle (no gearbox): idling' : '',
     };
 }
@@ -296,6 +333,7 @@ function tick(dt) {
         state = {
             rpm: manual.rpm, throttle: manual.throttle, gear: null, speed: manual.speed / 3.6, note: '',
             road: manualRoadState(manual, road()), surface: manual.surface,
+            extras: { rpm: manual.rpm, throttle: manual.throttle, speed: manual.speed / 3.6, reverse: manual.reverse },
         };
     } else if (mode === 'recording' && recording) {
         const from = recording.t;
@@ -311,6 +349,34 @@ function tick(dt) {
     if (state) Object.assign(now, state);
     audio?.engine.set(now.rpm, now.throttle);
     if (now.road) audio?.road.set(now.road);
+    if (now.extras) audio?.extras.set(now.extras);
+    hear(dt);
+}
+
+function standHere() {
+    const side = { x: -Math.sin(now.heading), y: Math.cos(now.heading) };
+    listen.spot = { x: now.x + side.x * SIDE, y: now.y + side.y * SIDE, z: 1.5 };
+    listen.passX = -PASS;
+}
+
+// Manual mode has no positions: trackside, a car passes at the speed slider, SIDE metres away.
+function hear(dt) {
+    let d = 0;
+    if (listen.from === 'chase') d = 8;
+    if (listen.from === 'trackside') {
+        if (mode === 'manual') {
+            listen.passX += manual.speed / 3.6 * dt;
+            if (listen.passX > PASS) listen.passX = -PASS;
+            d = Math.hypot(listen.passX, SIDE);
+        } else {
+            if (!listen.spot) standHere();
+            d = Math.hypot(now.x - listen.spot.x, now.y - listen.spot.y, now.z - listen.spot.z);
+        }
+    }
+    const closing = dt > 0 && Math.abs(d - listen.distance) < 30 ? (d - listen.distance) / dt : 0;
+    listen.pitch += (SOUND_SPEED / (SOUND_SPEED + closing) - listen.pitch) * Math.min(1, dt * 10);
+    listen.distance = d;
+    audio?.listener.set(d);
 }
 
 function drawReadout() {
@@ -327,6 +393,8 @@ function drawReadout() {
         `surface   ${now.surface}`,
         `squeal    ${now.road ? (now.road.squeal * 100).toFixed(0) : 0}%`,
         `last      ${lastShot}`,
+        `boost     ${preset.turbo.level > 0 ? `${Math.round((audio?.extras.boost ?? 0) * 100)}%` : '-'}`,
+        `listener  ${listen.from === 'car' ? 'in the car' : `${listen.from} ${listen.distance.toFixed(0)} m, pitch ×${listen.pitch.toFixed(3)}`}${listen.room === 'open' ? '' : `, ${listen.room}`}`,
         ...(mode === 'live' && live ? [`live      ${live.frames} frames`] : []),
         ...(now.note ? [now.note] : []),
     ].join('\n');
@@ -338,7 +406,7 @@ function frame(time) {
     last = time;
     tick(dt);
     drawReadout();
-    engineView.draw(dt, { now, preset });
+    engineView.draw(dt, { now, preset, boost: audio?.extras.boost ?? 0, blowOff: audio?.extras.blowOff ?? false });
     const firing = now.rpm / 120 * preset.firing.length;
     drawSpectrum($('spectrum'), audio?.analyser, [
         { f: firing, color: '#ffa300', label: 'firing' },
@@ -392,6 +460,10 @@ window.addEventListener('keydown', (e) => {
     }
 });
 $('pin').addEventListener('click', pin);
+$('from').addEventListener('change', () => { listen.from = $('from').value; listen.spot = null; listen.passX = -PASS; });
+$('room').replaceChildren(...Object.keys(ROOMS).map((r) => new Option(r, r)));
+$('room').addEventListener('change', () => { listen.room = $('room').value; audio?.listener.setRoom(listen.room); });
+$('here').addEventListener('click', standHere);
 $('flip').addEventListener('click', flip);
 
 async function busy(button, work) {
@@ -430,7 +502,7 @@ requestAnimationFrame(frame);
 
 window.editor = {
     get preset() { return preset; }, get audio() { return audio; }, get now() { return now; },
-    presets, startAudio, setMode, choosePreset, pin, flip, get compare() { return compare; },
+    presets, startAudio, setMode, choosePreset, pin, flip, listen, get compare() { return compare; },
     loadRecording(data) { recording = new Recording(data); recording.playing = true; now.vehicle = null; maker.reset(); },
     get lastShot() { return lastShot; },
 };

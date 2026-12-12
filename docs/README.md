@@ -11,6 +11,8 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [5](05-engine-view.md) | The engine view | A pixel-art engine in the middle of the page: pistons on a slowed-down crank in the preset's firing order, chamber colours by stroke, throttle valve, pipes and muffler from the sliders, puffs per firing, wheel, tyre smoke, surface; bounces and shakes on one-shots |
 | [6](06-ab-compare.md) | A/B compare | Pin a copy as A, edit B, flip with the B key while a recording plays; the panel lists what differs |
 | [7](07-export.md) | Export | sounds.zip: every preset as sounds.json, each one-shot as hard and soft WAVs, the loaded drive rendered; all offline with the live worklets |
+| [8](08-turbo-and-whine.md) | Turbo and whine | Turbo whistle with lag and a blow-off when you lift, supercharger whine with rpm, gear whine with road speed (louder in reverse); a turbo, blower and gearbox in the engine view |
+| [9](09-listener.md) | Where you're listening from | In the car, chasing, or trackside as it drives past: delay by distance (so Doppler for free), quieter and duller far away; echo for street, tunnel, garage |
 
 ## Files
 
@@ -21,6 +23,8 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [src/audio/engine-worklet.js](../src/audio/engine-worklet.js) | The engine synthesis, sample by sample (step 1) |
 | [src/audio/chip-worklet.js](../src/audio/chip-worklet.js) | The 8-bit engine (step 2) |
 | [src/audio/Engine.js](../src/audio/Engine.js) | A worklet as an audio node, picked by the preset's style: rpm and throttle in, sound out (steps 1, 2) |
+| [src/audio/extras-worklet.js](../src/audio/extras-worklet.js), [Extras.js](../src/audio/Extras.js), [src/extras.js](../src/extras.js) | Turbo, blow-off, supercharger and gear whine; their defaults; a frame into their inputs (step 8) |
+| [src/audio/listener-worklet.js](../src/audio/listener-worklet.js), [Listener.js](../src/audio/Listener.js) | The listener: delay by distance, volume, air, echo; the rooms (step 9) |
 | [src/audio/road-worklet.js](../src/audio/road-worklet.js), [Road.js](../src/audio/Road.js) | Tyres and wind: squeal, rolling, crunch, wind (step 3) |
 | [src/road.js](../src/road.js) | A telemetry frame into the tyre sound's inputs; the default surfaces (step 3) |
 | [src/audio/shots-worklet.js](../src/audio/shots-worklet.js), [Shots.js](../src/audio/Shots.js) | One-shots: a pitch-dropping tone and noise burst per recipe, now or at a set time (steps 4, 7) |

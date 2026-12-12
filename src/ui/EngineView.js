@@ -26,6 +26,11 @@ export class EngineView {
         this.jolt = 0;
         this.gearFlash = 0;
         this.pop = 0;
+        this.turbo = 0;
+        this.blower = 0;
+        this.gears = 0;
+        this.vents = [];
+        this.wasBlowing = false;
     }
 
     event(e) {
@@ -35,7 +40,7 @@ export class EngineView {
         if (e.type === 'shift') this.gearFlash = 0.4;
     }
 
-    draw(dt, { now, preset }) {
+    draw(dt, { now, preset, boost = 0, blowOff = false }) {
         const canvas = this.canvas;
         const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
         const c = canvas.getContext('2d');
@@ -72,12 +77,14 @@ export class EngineView {
         const layout = this.#layout(preset);
         const load = (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3) + (1 - (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3)) * th;
         this.#intake(c, th, rpm, redline, dt);
+        if (preset.turbo?.level > 0) this.#turbo(c, layout, boost, blowOff, dt);
+        if (preset.supercharger?.level > 0) this.#blower(c, layout, rpm, redline, shownRevs, dt);
         this.#exhaust(c, layout, preset, load, dt, th, rpm);
         this.#block(c, layout);
         this.#cylinders(c, layout, preset, load, th);
         this.#crankshaft(c, layout);
         c.restore();
-        this.#driveline(c, speed, dt);
+        this.#driveline(c, speed, dt, now, preset);
         this.#tach(c, now, preset);
         c.restore();
 
@@ -274,6 +281,71 @@ export class EngineView {
         }
     }
 
+    #turbo(c, layout, boost, blowOff, dt) {
+        const cx = 3.2, cy = 2.6, r = 1.3;
+        c.fillStyle = C.dark;
+        c.fillRect(cx + r - 0.2, 1.7, layout.left - cx - r + 0.2, 0.6);
+        c.fillStyle = C.blue;
+        c.fillRect(cx - 0.3, cy + r - 0.2, 0.6, 6 - cy - r + 0.2);
+        c.fillStyle = C.purple;
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.fill();
+        this.turbo += (0.3 + 14 * boost) * dt * Math.PI * 2;
+        c.strokeStyle = boost > 0.6 ? C.orange : C.grey;
+        c.lineWidth = 0.2;
+        for (let k = 0; k < 6; k++) {
+            const a = this.turbo + k * Math.PI / 3;
+            c.beginPath();
+            c.moveTo(cx, cy);
+            c.lineTo(cx + Math.cos(a) * (r - 0.3), cy + Math.sin(a) * (r - 0.3));
+            c.stroke();
+        }
+        if (blowOff && !this.wasBlowing) {
+            for (let k = 0; k < 8; k++) this.vents.push({ x: cx, y: cy - r, vx: (Math.random() - 0.5) * 3, vy: -2 - Math.random() * 2, life: 0.6 });
+        }
+        this.wasBlowing = blowOff;
+        c.fillStyle = C.white;
+        for (let i = this.vents.length - 1; i >= 0; i--) {
+            const v = this.vents[i];
+            v.life -= dt;
+            if (v.life <= 0) { this.vents.splice(i, 1); continue; }
+            v.x += v.vx * dt; v.y += v.vy * dt;
+            c.globalAlpha = v.life / 0.6;
+            c.fillRect(v.x - 0.2, v.y - 0.2, 0.4, 0.4);
+        }
+        c.globalAlpha = 1;
+        c.fillStyle = C.grey;
+        c.fillText(`turbo ${Math.round(boost * 100)}%`, 0.3, 0.5);
+        c.fillStyle = C.dark;
+        c.fillRect(5, 0.15, 1.4, 0.4);
+        c.fillStyle = boost > 0.6 ? C.orange : C.lime;
+        c.fillRect(5, 0.15, 1.4 * boost, 0.4);
+    }
+
+    #blower(c, layout, rpm, redline, shownRevs, dt) {
+        this.blower += shownRevs * 2.5 * dt * Math.PI * 2;
+        c.strokeStyle = C.dark;
+        c.lineWidth = 0.25;
+        c.beginPath();
+        c.moveTo(4.4, 13.4);
+        c.lineTo(layout.left + 0.5, CRANK_Y);
+        c.stroke();
+        c.fillStyle = C.navy;
+        c.fillRect(0.6, 12.2, 3.8, 2.4);
+        for (const [x, dir] of [[1.6, 1], [3.4, -1]]) {
+            c.save();
+            c.translate(x, 13.4);
+            c.rotate(this.blower * dir);
+            c.fillStyle = C.grey;
+            c.fillRect(-0.8, -0.25, 1.6, 0.5);
+            c.fillRect(-0.25, -0.8, 0.5, 1.6);
+            c.restore();
+        }
+        c.fillStyle = C.grey;
+        c.fillText('blower', 0.6, 15.5);
+    }
+
     #ground(c, now, dt, speed) {
         const surface = now.surface && SURFACE_COLORS[now.surface] ? now.surface : 'asphalt';
         c.fillStyle = SURFACE_COLORS[surface];
@@ -288,14 +360,35 @@ export class EngineView {
         }
     }
 
-    #driveline(c, speed, dt) {
+    #driveline(c, speed, dt, now, preset) {
         const rate = Math.min(14, speed / 0.35 / 6);
         this.wheel += rate * dt;
         this.shaft = (this.shaft + rate * dt * 0.8) % 1;
         c.fillStyle = C.dark;
-        c.fillRect(23, CRANK_Y + 1.6, 8, 0.6);
+        c.fillRect(26.8, CRANK_Y + 1.6, 4.2, 0.6);
         c.fillStyle = C.grey;
-        for (let x = 23 + this.shaft; x < 31; x += 1) c.fillRect(x, CRANK_Y + 1.6, 0.2, 0.6);
+        for (let x = 26.8 + this.shaft; x < 31; x += 1) c.fillRect(x, CRANK_Y + 1.6, 0.2, 0.6);
+
+        const reverse = (now.extras?.reverse ?? 0) > 0;
+        this.gears += rate * dt * (reverse ? -1 : 1);
+        const whine = (preset.gearWhine?.level ?? 0) * Math.min(1, speed / 8);
+        c.fillStyle = C.navy;
+        c.fillRect(23.3, CRANK_Y, 3.5, 3.4);
+        for (const [x, r, teeth, dir] of [[24.4, 0.9, 10, 1], [25.95, 0.6, 7, -10 / 7]]) {
+            c.fillStyle = C.grey;
+            c.beginPath();
+            c.arc(x, CRANK_Y + 1.7, r * 0.75, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = whine > 0.05 ? C.yellow : C.grey;
+            c.globalAlpha = whine > 0.05 ? 0.4 + Math.min(0.6, whine * 3) : 1;
+            for (let k = 0; k < teeth; k++) {
+                const a = this.gears * dir + k * Math.PI * 2 / teeth;
+                c.fillRect(x + Math.cos(a) * r - 0.12, CRANK_Y + 1.7 + Math.sin(a) * r - 0.12, 0.24, 0.24);
+            }
+            c.globalAlpha = 1;
+        }
+        c.fillStyle = C.grey;
+        c.fillText(reverse ? 'gears  R' : 'gears', 23.3, CRANK_Y - 0.3);
 
         const cx = 33, cy = 19.3, r = 3;
         c.fillStyle = C.black;

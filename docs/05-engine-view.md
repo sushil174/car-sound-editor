@@ -38,3 +38,5 @@ The drawing is on a 40 × 24 grid of whole pixels, scaled by the biggest whole n
 
 - [src/ui/EngineView.js](../src/ui/EngineView.js): the drawing. `draw(dt, {now, preset})` every frame, `event(e)` for the one-shots.
 - [src/main.js](../src/main.js): calls `draw` after the readout, and passes each played one-shot to `event`.
+
+> **Later change (step 8):** the view now also draws a turbo, a supercharger's blower and a gearbox. See [08-turbo-and-whine.md](08-turbo-and-whine.md).

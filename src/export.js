@@ -1,6 +1,8 @@
 import { Engine } from './audio/Engine.js';
 import { Road } from './audio/Road.js';
 import { Shots } from './audio/Shots.js';
+import { Extras } from './audio/Extras.js';
+import { withExtras, extrasState } from './extras.js';
 import { DEFAULT_ROAD, roadState } from './road.js';
 import { DEFAULT_SHOTS, ShotMaker } from './shots.js';
 
@@ -114,17 +116,20 @@ export async function renderDrive(data, preset, rate = RATE) {
     const engine = await Engine.create(ctx, preset);
     const tyres = await Road.create(ctx, road);
     const oneShots = await Shots.create(ctx, shots, fire);
-    for (const node of [engine, tyres, oneShots]) node.connect(ctx.destination);
+    const extras = await Extras.create(ctx, preset);
+    for (const node of [engine, tyres, oneShots, extras]) node.connect(ctx.destination);
     frames.forEach((f, i) => {
         const t = i * step;
         engine.rpm.setValueAtTime(f.rpm ?? preset.idleRpm, t);
         engine.throttle.setValueAtTime(f.throttle ?? 0, t);
         for (const [name, value] of Object.entries(roadState(f, road))) tyres.node.parameters.get(name)?.setValueAtTime(value, t);
+        extras.set(extrasState(f, preset.idleRpm), t);
     });
     return (await ctx.startRendering()).getChannelData(0);
 }
 
-export async function exportBundle(presets, recording, active) {
+export async function exportBundle(list, recording, active) {
+    const presets = list.map((p) => withExtras(structuredClone(p)));
     const files = [{ name: 'sounds.json', data: soundsJson(presets) }];
     for (const p of presets) {
         for (const f of await renderShots(p)) files.push({ name: `shots/${slug(p.name)}/${f.name}`, data: f.data });

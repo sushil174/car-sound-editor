@@ -231,5 +231,24 @@
                 "level": 0.4
             }
         }
+    },
+    "turbo": {
+        "level": 0,
+        "spool": 0.8,
+        "boostRpm": 2500,
+        "minPitch": 600,
+        "pitch": 3000,
+        "blowOff": 0.5,
+        "blowOffLength": 300,
+        "flutter": 0
+    },
+    "supercharger": {
+        "level": 0.25,
+        "pitch": 2600
+    },
+    "gearWhine": {
+        "level": 0.2,
+        "pitch": 500,
+        "reverse": 2
     }
 }
