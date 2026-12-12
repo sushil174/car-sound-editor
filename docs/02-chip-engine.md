@@ -75,13 +75,35 @@ What the table shows:
 
 **In the page:** switching presets between the two styles rebuilds the engine without a gap. The sliders change to the style's own, and sound keeps playing. Checked in a browser for all four presets.
 
-## Things to try
+## 5. Fix: crackling between the vrooms
+
+The engine had a crackle and a crisp edge between the "vroom"s. Four causes, all fixed:
+
+| Cause | Fix |
+|---|---|
+| **The chug faded in 4-bit steps.** Each firing's beat dropped to zero in 16 steps, each one a small click. Several hundred a second sounds like crackling | Only the fixed levels are rounded to 16 steps now. The chug envelope multiplies them smoothly |
+| **The chug started instantly,** a click on every firing | It rises over 1.5 ms |
+| **Crackle pops** came easily, off the throttle above 2500 rpm | Only above 3500 rpm, half as often, and lower in the presets (V8 0.6 → 0.3, car 0.15 → 0.1) |
+| **A crisp, aliased top end,** from the lowered sample rate and the noise | A new **Tone** filter after the chip (two one-pole low-passes: V8 3000 Hz, car 3500 Hz). Less noise in the presets (V8 0.25 → 0.12, car 0.15 → 0.08) |
+
+**Hiss** (the energy at 4–12 kHz, against 50–800 Hz) before and after:
+
+| | Before | After |
+|---|---|---|
+| Monster truck, 800 rpm idle | 0.020 | 0.007 |
+| Monster truck, 2500 rpm, half throttle | 0.030 | 0.005 |
+| Monster truck, 4500 rpm, full throttle | 0.082 | 0.024 |
+| Car, 2500 rpm, half throttle | 0.052 | 0.009 |
+| Car, 5000 rpm, off throttle | 0.081 | 0.049 |
+
+The loudness stayed about the same. To bring the grit back, raise **Tone** (16000 is no filter) and **Noise**.
+
 
 1. **The monster truck by hand at 800 rpm,** then Chug depth 0: the burble goes and it hums.
 2. **Wobble 0 and Vibrato depth 0:** back to a static tone. Then Wobble 0.06: a struggling engine.
 3. **Snap to notes 1** and rev it slowly: it climbs a scale.
 4. **Duty change with throttle 0:** flooring it only makes it louder, no harsher.
-5. **Bits 3 and Sample rate 4000:** very crunchy. **Bits 12 and 44100:** clean, like a synthesizer.
+5. **Bits 3, Sample rate 4000 and Tone 16000:** very crunchy. **Bits 12 and 44100:** clean, like a synthesizer.
 6. **Metallic 1:** a different engine entirely, a buzzy little two-stroke.
 7. **A recording on loop, switching between Monster truck 8-bit and Monster truck V8:** the same drive in both styles.
 

@@ -50,6 +50,7 @@ function chipSliders() {
         'Chip',
         { target: c, key: 'bits', label: 'Bits', min: 2, max: 12, step: 1 },
         { target: c, key: 'sampleRate', label: 'Sample rate (Hz)', min: 2000, max: 44100, step: 100 },
+        { target: c, key: 'tone', label: 'Tone (softens above, Hz)', min: 500, max: 16000, step: 100 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
     ], () => audio?.engine.setPreset(preset));
 }

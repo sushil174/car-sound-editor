@@ -46,7 +46,7 @@
         "dutyLoad": -0.4,
         "triangle": 0.6,
         "triangleOctave": 0.5,
-        "noise": 0.25,
+        "noise": 0.12,
         "noisePitch": 8,
         "noiseShort": 0,
         "chugDepth": 0.6,
@@ -65,10 +65,11 @@
         "wobble": 0.02,
         "vibrato": 0.006,
         "vibratoRate": 7,
-        "crackle": 0.6,
+        "crackle": 0.3,
         "crackleLevel": 0.6,
         "bits": 6,
-        "sampleRate": 11025
+        "sampleRate": 11025,
+        "tone": 3000
     },
     "volume": 0.35
 }
