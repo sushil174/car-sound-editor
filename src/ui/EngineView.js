@@ -76,7 +76,7 @@ export class EngineView {
         c.translate(shakeX, shakeY);
         const layout = this.#layout(preset);
         const load = (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3) + (1 - (preset.chip?.offLoad ?? preset.pulse?.offLoad ?? 0.3)) * th;
-        this.#intake(c, th, rpm, redline, dt);
+        this.#intake(c, th, rpm, redline, dt, layout);
         if (preset.turbo?.level > 0) this.#turbo(c, layout, boost, blowOff, dt);
         if (preset.supercharger?.level > 0) this.#blower(c, layout, rpm, redline, shownRevs, dt);
         this.#exhaust(c, layout, preset, load, dt, th, rpm);
@@ -177,7 +177,7 @@ export class EngineView {
             c.fillRect(cyl.x + R * Math.sin(t) - 0.25, CRANK_Y - R * Math.cos(t) - 0.25, 0.5, 0.5);
         }
         c.fillStyle = C.grey;
-        c.fillText(`crankshaft, ${cylinders.length} cylinders`, left, CRANK_Y + 5.3);
+        c.fillText(`crankshaft, ${cylinders.length} cylinder${cylinders.length === 1 ? '' : 's'}`, left, CRANK_Y + 5.3);
     }
 
     #pipeEnds(preset) {
@@ -255,7 +255,9 @@ export class EngineView {
         if (this.puffs.length < 60) this.puffs.push({ x: head.x, bank: cyl.bank, size: 0.4 + load });
     }
 
-    #intake(c, th, rpm, redline, dt) {
+    #intake(c, th, rpm, redline, dt, layout) {
+        c.fillStyle = C.dark;
+        if (layout.left > 6.5) c.fillRect(6.5, 7.6, layout.left - 6.5, 0.8);
         c.fillStyle = C.navy;
         c.fillRect(0.5, 6, 3.5, 4);
         c.fillStyle = C.dark;

@@ -13,6 +13,8 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [7](07-export.md) | Export | sounds.zip: every preset as sounds.json, each one-shot as hard and soft WAVs, the loaded drive rendered; all offline with the live worklets |
 | [8](08-turbo-and-whine.md) | Turbo and whine | Turbo whistle with lag and a blow-off when you lift, supercharger whine with rpm, gear whine with road speed (louder in reverse); a turbo, blower and gearbox in the engine view |
 | [9](09-listener.md) | Where you're listening from | In the car, chasing, or trackside as it drives past: delay by distance (so Doppler for free), quieter and duller far away; echo for street, tunnel, garage |
+| [10](10-sound-package.md) | The sound package | The export's `sound/` folder: sounds.json plus the code that plays it (`VehicleSound`), a drop-in for any web game; the playground uses it |
+| [11](11-every-vehicle.md) | Every vehicle | A sound-only gearbox for vehicles without one (rpm from speed and throttle, shifts and clicks); 8-bit presets for the motorbike, tuk-tuk, pickup, truck, tow truck, 6x6, tank and bulldozer |
 
 ## Files
 
@@ -29,8 +31,10 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [src/road.js](../src/road.js) | A telemetry frame into the tyre sound's inputs; the default surfaces (step 3) |
 | [src/audio/shots-worklet.js](../src/audio/shots-worklet.js), [Shots.js](../src/audio/Shots.js) | One-shots: a pitch-dropping tone and noise burst per recipe, now or at a set time (steps 4, 7) |
 | [src/shots.js](../src/shots.js) | The one-shot recipes and materials; events into sounds, bursts merged (step 4) |
-| [src/export.js](../src/export.js) | Offline renders of one-shots and drives, WAV encoding, the zip, sounds.json (step 7) |
+| [src/export.js](../src/export.js) | Offline renders of one-shots and drives, WAV encoding, the zip with the sound package, sounds.json (steps 7, 10) |
+| [src/VehicleSound.js](../src/VehicleSound.js) | A vehicle's whole sound for a game: frames and events in, sound out (step 10) |
+| [src/gearbox.js](../src/gearbox.js) | The sound gearbox: rpm and gear for vehicles whose telemetry has none (step 11) |
 | [src/sources.js](../src/sources.js) | A telemetry recording, played back, with the events it passes; the live telemetry channel (steps 1, 4) |
 | [src/ui/EngineView.js](../src/ui/EngineView.js) | The engine drawing, following the sound's inputs and events (step 5) |
 | [src/ui/Sliders.js](../src/ui/Sliders.js), [Spectrum.js](../src/ui/Spectrum.js), [Timeline.js](../src/ui/Timeline.js) | Sliders, the spectrum view, the recording's timeline with squeal (steps 1, 3) |
-| [presets/](../presets/) | One JSON file per engine; `index.json` lists them, the first for each vehicle is its default (steps 1, 2) |
+| [presets/](../presets/) | One JSON file per engine, twelve now; `index.json` lists them, the first for each vehicle is its default (steps 1, 2, 11) |

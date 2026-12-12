@@ -11,6 +11,7 @@ import { EngineView } from './ui/EngineView.js';
 import { Extras } from './audio/Extras.js';
 import { Listener, ROOMS, SOUND_SPEED } from './audio/Listener.js';
 import { withExtras, extrasState } from './extras.js';
+import { SoundGearbox } from './gearbox.js';
 import { exportBundle, renderDrive, wav, download, slug } from './export.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,7 @@ const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: n
 const road = () => preset.road ?? DEFAULT_ROAD;
 const shots = () => preset.shots ?? DEFAULT_SHOTS;
 const maker = new ShotMaker();
+let gearbox = new SoundGearbox();
 const engineView = new EngineView(document.getElementById('engine'));
 let lastShot = '-';
 let compare = null;   // { a, b, on: 'a' | 'b' }: preset is always compare[on]
@@ -86,6 +88,10 @@ function extrasSliders() {
         'Supercharger (whine with rpm)',
         { target: p.supercharger, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
         { target: p.supercharger, key: 'pitch', label: 'Pitch at redline (Hz)', min: 200, max: 8000, step: 50 },
+        'Sound gearbox (vehicles without one)',
+        { target: p.soundGears, key: 'gears', label: 'Gears', min: 1, max: 8, step: 1 },
+        { target: p.soundGears, key: 'topSpeed', label: 'Top speed (m/s)', min: 2, max: 90, step: 0.5 },
+        { target: p.soundGears, key: 'shiftTime', label: 'Shift time (s)', min: 0, max: 0.6, step: 0.01 },
         'Gear whine (with road speed)',
         { target: p.gearWhine, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
         { target: p.gearWhine, key: 'pitch', label: 'Pitch at 100 km/h (Hz)', min: 100, max: 4000, step: 10 },
@@ -209,6 +215,7 @@ function manualSliders() {
 function choosePreset(p) {
     compare = null;
     preset = withExtras(structuredClone(p));
+    gearbox = new SoundGearbox();
     $('presets').value = p.name;
     manual.rpm = Math.max(manual.rpm, preset.idleRpm);
     presetSliders();
@@ -312,8 +319,10 @@ function setMode(next) {
     now.vehicle = null;
 }
 
-function read(frame, idle) {
-    if (!frame) return null;
+function read(raw, idle) {
+    if (!raw) return null;
+    const frame = gearbox.fill(raw, preset);
+    if (gearbox.shifted) play(gearbox.shifted, gearbox.shifted.t);
     return {
         road: roadState(frame, road()),
         surface: frame.wheels?.find((w) => w.touching)?.surface ?? (frame.airborne ? 'in the air' : '-'),
@@ -323,7 +332,7 @@ function read(frame, idle) {
         speed: frame.speed ?? 0,
         extras: extrasState(frame, idle),
         x: frame.x ?? 0, y: frame.y ?? 0, z: frame.z ?? 0, heading: frame.heading ?? 0,
-        note: frame.rpm === undefined ? 'no engine in this vehicle (no gearbox): idling' : '',
+        note: raw.rpm === undefined ? 'no gearbox in this vehicle: rpm from the sound gearbox' : '',
     };
 }
 

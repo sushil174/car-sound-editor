@@ -1,0 +1,249 @@
+{
+    "name": "Bulldozer 8-bit",
+    "vehicle": "Bulldozer",
+    "style": "chip",
+    "idleRpm": 600,
+    "redline": 2100,
+    "firing": [
+        [
+            0,
+            0
+        ],
+        [
+            120,
+            0
+        ],
+        [
+            240,
+            0
+        ],
+        [
+            360,
+            0
+        ],
+        [
+            480,
+            0
+        ],
+        [
+            600,
+            0
+        ]
+    ],
+    "chip": {
+        "pitch": 1.25,
+        "semitones": 0,
+        "square": 0.5,
+        "duty": 0.5,
+        "dutyLoad": -0.2,
+        "triangle": 0.6,
+        "triangleOctave": 0.5,
+        "noise": 0.25,
+        "noisePitch": 6,
+        "noiseShort": 0,
+        "chugDepth": 0.85,
+        "chugDecay": 18,
+        "accent": [
+            1,
+            0.85,
+            0.95,
+            0.8,
+            1,
+            0.85
+        ],
+        "offLoad": 0.35,
+        "wobble": 0.02,
+        "vibrato": 0.006,
+        "vibratoRate": 7,
+        "crackle": 0,
+        "crackleLevel": 0.6,
+        "bits": 5,
+        "sampleRate": 8000,
+        "tone": 2500
+    },
+    "volume": 0.35,
+    "road": {
+        "squeal": {
+            "level": 0.35,
+            "pitch": 900,
+            "warble": 0.1,
+            "warbleRate": 25,
+            "slipFull": 0.2
+        },
+        "roll": {
+            "level": 0.4,
+            "pitch": 0.6
+        },
+        "crunch": {
+            "level": 0.8,
+            "rate": 4
+        },
+        "wind": {
+            "level": 0.15
+        },
+        "tone": 5000,
+        "volume": 0.6,
+        "surfaces": {
+            "asphalt": {
+                "roll": 0.5,
+                "pitch": 1,
+                "crunch": 0,
+                "squeal": 1
+            },
+            "dirt": {
+                "roll": 0.8,
+                "pitch": 0.6,
+                "crunch": 0.5,
+                "squeal": 0.15
+            },
+            "grass": {
+                "roll": 0.5,
+                "pitch": 0.4,
+                "crunch": 0.2,
+                "squeal": 0.05
+            },
+            "sand": {
+                "roll": 0.8,
+                "pitch": 0.3,
+                "crunch": 0.3,
+                "squeal": 0
+            },
+            "mud": {
+                "roll": 1,
+                "pitch": 0.2,
+                "crunch": 0.15,
+                "squeal": 0
+            },
+            "bog": {
+                "roll": 1,
+                "pitch": 0.15,
+                "crunch": 0.1,
+                "squeal": 0
+            },
+            "ice": {
+                "roll": 0.15,
+                "pitch": 1.5,
+                "crunch": 0,
+                "squeal": 0.3
+            },
+            "rock": {
+                "roll": 0.9,
+                "pitch": 0.8,
+                "crunch": 0.6,
+                "squeal": 0.5
+            },
+            "scree": {
+                "roll": 0.9,
+                "pitch": 0.7,
+                "crunch": 1,
+                "squeal": 0.1
+            },
+            "water": {
+                "roll": 1,
+                "pitch": 0.25,
+                "crunch": 0.4,
+                "squeal": 0
+            }
+        }
+    },
+    "shots": {
+        "tone": 4000,
+        "volume": 0.8,
+        "landing": {
+            "wave": "triangle",
+            "pitch": 110,
+            "drop": 0.3,
+            "length": 340,
+            "noise": 0.35,
+            "noisePitch": 2000,
+            "metallic": 0,
+            "level": 1
+        },
+        "bumpStop": {
+            "wave": "square",
+            "pitch": 130,
+            "drop": 0.5,
+            "length": 80,
+            "noise": 0.3,
+            "noisePitch": 3000,
+            "metallic": 0,
+            "level": 0.35
+        },
+        "shift": {
+            "wave": "square",
+            "pitch": 900,
+            "drop": 0.7,
+            "length": 25,
+            "noise": 0.5,
+            "noisePitch": 8000,
+            "metallic": 1,
+            "level": 0.25
+        },
+        "impact": {
+            "wood": {
+                "wave": "square",
+                "pitch": 320,
+                "drop": 0.5,
+                "length": 120,
+                "noise": 0.5,
+                "noisePitch": 3000,
+                "metallic": 0,
+                "level": 0.7
+            },
+            "metal": {
+                "wave": "square",
+                "pitch": 420,
+                "drop": 0.8,
+                "length": 300,
+                "noise": 0.45,
+                "noisePitch": 6000,
+                "metallic": 1,
+                "level": 0.8
+            },
+            "stone": {
+                "wave": "triangle",
+                "pitch": 200,
+                "drop": 0.4,
+                "length": 180,
+                "noise": 0.6,
+                "noisePitch": 2500,
+                "metallic": 0,
+                "level": 0.85
+            },
+            "plastic": {
+                "wave": "square",
+                "pitch": 600,
+                "drop": 0.6,
+                "length": 70,
+                "noise": 0.3,
+                "noisePitch": 5000,
+                "metallic": 0,
+                "level": 0.4
+            }
+        }
+    },
+    "turbo": {
+        "level": 0.2,
+        "spool": 2,
+        "boostRpm": 900,
+        "minPitch": 400,
+        "pitch": 2200,
+        "blowOff": 0.4,
+        "blowOffLength": 500,
+        "flutter": 0
+    },
+    "supercharger": {
+        "level": 0,
+        "pitch": 2400
+    },
+    "gearWhine": {
+        "level": 0.3,
+        "pitch": 250,
+        "reverse": 2
+    },
+    "soundGears": {
+        "gears": 3,
+        "topSpeed": 3,
+        "shiftTime": 0.4
+    }
+}

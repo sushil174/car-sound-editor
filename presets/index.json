@@ -1,6 +1,14 @@
 [
     "monster-chip.json",
     "car-chip.json",
+    "motorbike-chip.json",
+    "tuktuk-chip.json",
+    "pickup-chip.json",
+    "truck-chip.json",
+    "towtruck-chip.json",
+    "sixbysix-chip.json",
+    "tank-chip.json",
+    "dozer-chip.json",
     "monster-v8.json",
     "car-i4.json"
 ]

@@ -3,11 +3,18 @@ import { Road } from './audio/Road.js';
 import { Shots } from './audio/Shots.js';
 import { Extras } from './audio/Extras.js';
 import { withExtras, extrasState } from './extras.js';
+import { SoundGearbox } from './gearbox.js';
 import { DEFAULT_ROAD, roadState } from './road.js';
 import { DEFAULT_SHOTS, ShotMaker } from './shots.js';
 
 export const SOUNDS_FORMAT = 'car-sound-editor-sounds';
 const RATE = 44100;
+// What a web game needs to play sounds.json: copied into the zip's sound/ folder.
+const RUNTIME = [
+    'VehicleSound.js', 'road.js', 'shots.js', 'extras.js', 'gearbox.js',
+    ...['Engine', 'Road', 'Shots', 'Extras', 'Listener'].map((n) => `audio/${n}.js`),
+    ...['engine', 'chip', 'road', 'shots', 'extras', 'listener'].map((n) => `audio/${n}-worklet.js`),
+];
 const TAIL = 0.05;
 
 export const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -102,14 +109,21 @@ export async function renderShots(preset, rate = RATE) {
 
 // A whole recording through engine, tyres and one-shots, with one preset.
 export async function renderDrive(data, preset, rate = RATE) {
-    const { frames, step, events } = data;
+    const { frames, step } = data;
+    let { events } = data;
     const duration = frames.length * step;
     const ctx = new OfflineAudioContext(1, Math.ceil((duration + 0.5) * rate), rate);
     const road = preset.road ?? DEFAULT_ROAD;
     const shots = preset.shots ?? DEFAULT_SHOTS;
     const maker = new ShotMaker();
+    const gearbox = new SoundGearbox();
+    const heard = frames.map((f) => {
+        const g = gearbox.fill(f, preset);
+        if (gearbox.shifted) events = [...events, gearbox.shifted];
+        return g;
+    });
     const fire = [];
-    for (const e of events) {
+    for (const e of [...events].sort((a, b) => a.t - b.t)) {
         const shot = maker.shotFor(e, shots, e.t);
         if (shot) fire.push({ ...shot, at: e.t });
     }
@@ -118,7 +132,7 @@ export async function renderDrive(data, preset, rate = RATE) {
     const oneShots = await Shots.create(ctx, shots, fire);
     const extras = await Extras.create(ctx, preset);
     for (const node of [engine, tyres, oneShots, extras]) node.connect(ctx.destination);
-    frames.forEach((f, i) => {
+    heard.forEach((f, i) => {
         const t = i * step;
         engine.rpm.setValueAtTime(f.rpm ?? preset.idleRpm, t);
         engine.throttle.setValueAtTime(f.throttle ?? 0, t);
@@ -130,9 +144,10 @@ export async function renderDrive(data, preset, rate = RATE) {
 
 export async function exportBundle(list, recording, active) {
     const presets = list.map((p) => withExtras(structuredClone(p)));
-    const files = [{ name: 'sounds.json', data: soundsJson(presets) }];
+    const files = [{ name: 'sound/sounds.json', data: soundsJson(presets) }];
+    for (const f of RUNTIME) files.push({ name: `sound/${f}`, data: await (await fetch(new URL(f, import.meta.url))).text() });
     for (const p of presets) {
-        for (const f of await renderShots(p)) files.push({ name: `shots/${slug(p.name)}/${f.name}`, data: f.data });
+        for (const f of await renderShots(p)) files.push({ name: `wav/${slug(p.name)}/${f.name}`, data: f.data });
     }
     if (recording) files.push({ name: `drive-${slug(active.name)}.wav`, data: wav(await renderDrive(recording, active)) });
     return zip(files);
