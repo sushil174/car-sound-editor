@@ -1,1 +1,6 @@
-["monster-v8.json", "car-i4.json"]
+[
+    "monster-chip.json",
+    "car-chip.json",
+    "monster-v8.json",
+    "car-i4.json"
+]

@@ -138,3 +138,7 @@ Then open http://localhost:8000/car-sound-editor/ and http://localhost:8000/car-
 - **Only the car and monster truck have engines in the playground** (its step 25). Recordings of other vehicles have no rpm, so they idle.
 - **No export yet.** WAV loops for the games come later (sound-tool plan, section 6).
 - **The presets are a first guess.** They need tuning by ear.
+
+## Later change: an 8-bit style (step 2)
+
+This engine sounded static: each cycle exactly like the last. Step 2 adds an 8-bit engine and makes it the default. This one stays as the `pulse` style, with its presets, Monster truck V8 and Car inline-4. See [step 2](02-chip-engine.md).

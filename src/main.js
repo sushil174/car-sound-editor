@@ -1,4 +1,4 @@
-import { Engine } from './audio/Engine.js';
+import { Engine, processorFor } from './audio/Engine.js';
 import { Recording, Live } from './sources.js';
 import { sliders } from './ui/Sliders.js';
 import { drawSpectrum } from './ui/Spectrum.js';
@@ -18,7 +18,44 @@ let audio = null;     // { ctx, engine, master, analyser }
 let muted = false;
 const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '' };
 
+function chipSliders() {
+    const p = preset, c = preset.chip;
+    sliders($('sliders'), [
+        'Engine',
+        { target: p, key: 'idleRpm', label: 'Idle (rpm)', min: 400, max: 1500, step: 50 },
+        { target: p, key: 'redline', label: 'Redline (rpm)', min: 3000, max: 12000, step: 100 },
+        { target: c, key: 'pitch', label: 'Pitch × firing rate', min: 0.25, max: 4, step: 0.05 },
+        { target: c, key: 'semitones', label: 'Snap to notes (0/1)', min: 0, max: 1, step: 1 },
+        'Square (the tone)',
+        { target: c, key: 'square', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: c, key: 'duty', label: 'Duty (thin ← → round)', min: 0, max: 0.99, step: 0.01 },
+        { target: c, key: 'dutyLoad', label: 'Duty change with throttle', min: -1, max: 1, step: 0.05 },
+        { target: c, key: 'offLoad', label: 'Off-throttle level', min: 0, max: 1, step: 0.05 },
+        'Triangle (the rumble)',
+        { target: c, key: 'triangle', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: c, key: 'triangleOctave', label: 'Pitch × tone', min: 0.25, max: 2, step: 0.25 },
+        'Noise (the exhaust)',
+        { target: c, key: 'noise', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: c, key: 'noisePitch', label: 'Pitch × tone', min: 1, max: 40, step: 1 },
+        { target: c, key: 'noiseShort', label: 'Metallic (0/1)', min: 0, max: 1, step: 1 },
+        { target: c, key: 'crackle', label: 'Crackle off throttle', min: 0, max: 1, step: 0.05 },
+        { target: c, key: 'crackleLevel', label: 'Crackle level', min: 0, max: 1, step: 0.05 },
+        'Chug (a beat per firing)',
+        { target: c, key: 'chugDepth', label: 'Depth', min: 0, max: 1, step: 0.05 },
+        { target: c, key: 'chugDecay', label: 'Length (ms)', min: 1, max: 40, step: 1 },
+        'Life',
+        { target: c, key: 'wobble', label: 'Wobble', min: 0, max: 0.1, step: 0.005 },
+        { target: c, key: 'vibrato', label: 'Vibrato depth', min: 0, max: 0.05, step: 0.001 },
+        { target: c, key: 'vibratoRate', label: 'Vibrato rate (Hz)', min: 0, max: 20, step: 0.5 },
+        'Chip',
+        { target: c, key: 'bits', label: 'Bits', min: 2, max: 12, step: 1 },
+        { target: c, key: 'sampleRate', label: 'Sample rate (Hz)', min: 2000, max: 44100, step: 100 },
+        { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+    ], () => audio?.engine.setPreset(preset));
+}
+
 function presetSliders() {
+    if (preset.style === 'chip') return chipSliders();
     const p = preset;
     sliders($('sliders'), [
         'Engine',
@@ -63,7 +100,15 @@ function choosePreset(p) {
     manual.rpm = Math.max(manual.rpm, preset.idleRpm);
     presetSliders();
     manualSliders();
-    audio?.engine.setPreset(preset);
+    if (audio && audio.engine.processor !== processorFor(preset)) swapEngine();
+    else audio?.engine.setPreset(preset);
+}
+
+async function swapEngine() {
+    const old = audio.engine;
+    audio.engine = await Engine.create(audio.ctx, preset);
+    audio.engine.connect(audio.master);
+    old.disconnect();
 }
 
 function fillPresetList() {

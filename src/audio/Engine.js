@@ -1,10 +1,16 @@
-const WORKLET = new URL('./engine-worklet.js', import.meta.url);
+const WORKLETS = [
+    new URL('./engine-worklet.js', import.meta.url),
+    new URL('./chip-worklet.js', import.meta.url),
+];
 const loaded = new WeakSet();
+
+// style 'pulse': the physical model (engine-worklet); 'chip': 8-bit (chip-worklet).
+export const processorFor = (preset) => (preset.style === 'chip' ? 'chip' : 'engine');
 
 export class Engine {
     static async create(ctx, preset) {
         if (!loaded.has(ctx)) {
-            await ctx.audioWorklet.addModule(WORKLET);
+            await Promise.all(WORKLETS.map((url) => ctx.audioWorklet.addModule(url)));
             loaded.add(ctx);
         }
         return new Engine(ctx, preset);
@@ -12,7 +18,8 @@ export class Engine {
 
     constructor(ctx, preset) {
         this.ctx = ctx;
-        this.node = new AudioWorkletNode(ctx, 'engine', {
+        this.processor = processorFor(preset);
+        this.node = new AudioWorkletNode(ctx, this.processor, {
             numberOfInputs: 0,
             outputChannelCount: [1],
             processorOptions: { preset },
@@ -35,5 +42,9 @@ export class Engine {
     connect(destination) {
         this.node.connect(destination);
         return destination;
+    }
+
+    disconnect() {
+        this.node.disconnect();
     }
 }

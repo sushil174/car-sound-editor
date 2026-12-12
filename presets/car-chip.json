@@ -1,0 +1,54 @@
+{
+    "name": "Car 8-bit",
+    "vehicle": "Car",
+    "style": "chip",
+    "idleRpm": 800,
+    "redline": 6800,
+    "firing": [
+        [
+            0,
+            0
+        ],
+        [
+            180,
+            0
+        ],
+        [
+            360,
+            0
+        ],
+        [
+            540,
+            0
+        ]
+    ],
+    "chip": {
+        "pitch": 2,
+        "semitones": 0,
+        "square": 0.5,
+        "duty": 0.5,
+        "dutyLoad": -0.3,
+        "triangle": 0.4,
+        "triangleOctave": 0.5,
+        "noise": 0.15,
+        "noisePitch": 12,
+        "noiseShort": 0,
+        "chugDepth": 0.3,
+        "chugDecay": 6,
+        "accent": [
+            1,
+            0.85,
+            0.95,
+            0.8
+        ],
+        "offLoad": 0.35,
+        "wobble": 0.015,
+        "vibrato": 0.005,
+        "vibratoRate": 8,
+        "crackle": 0.15,
+        "crackleLevel": 0.4,
+        "bits": 5,
+        "sampleRate": 16000
+    },
+    "volume": 0.35
+}
