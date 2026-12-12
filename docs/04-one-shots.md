@@ -131,3 +131,22 @@ The recording has 18 impacts. Merging made them 8 sounds, and the four bump stop
 > **Later change (after step 11): vehicle crashes.** A hit on another vehicle used the `metal` recipe, which rang like a saucepan, not a crash. Now `impact.vehicle` is a list of three recipes played together as layers: a low triangle **thud** for the weight, a noisy **crunch** for the bodywork, and a short high metallic **debris** tinkle. Heavy vehicles' thuds are lower and longer (75 Hz, 320 ms) than light ones' (110 Hz, 250 ms). Any recipe can now be a list, and each layer gets its own sliders (e.g. "Sound: hit vehicle, crunch").
 >
 > Whether it was a vehicle comes from the impact's new `vehicle` flag (playground step 27), or for older recordings from the vehicle's name. Vehicles pushed together hit again every few steps, so vehicle hits merge over 0.25 s instead of 0.04 s: one crash, not a rattle.
+
+> **Later change: how hard you hit matters more.** Every crash sounded alike, for three reasons. Strength reached its top at 12 m/s, so almost any crash between vehicles was "full". Across the whole range, the volume only went from 0.3 to 1 and the pitch moved by 20%. And a hard hit arriving inside a merge window after a soft one was dropped.
+>
+> Now:
+> - **The curve:** with strength *s* from 0 to 1, a shot's volume is `0.12 + 0.88·s²` of its level, about 18 dB from softest to hardest. Its length is `0.4 + 0.8·s` of its length, its pitch `1.25 − 0.45·s` of its pitch (harder is deeper), and its noise share `0.7 + 0.6·s` of its noise (harder is crunchier). This applies to every one-shot. Soft landings and bump stops (fixed at strength 0.6) are quieter than before.
+> - **Vehicle crashes reach full strength at 25 m/s.** Props still reach it at 12 m/s.
+> - **Layers can need a strength (`from`).** Such a layer is silent below `from` and grows from nothing above it. The vehicle crash has debris from 0.3, and a fourth layer, a deep **boom**, from 0.6. So a bump is just a thud and crunch, a real hit adds the debris, and a big crash adds the boom. Each layer has a "Plays above strength" slider.
+> - **Merging:** a hit at least 1.5× harder than the one it would merge into plays anyway.
+>
+> Measured with Car 8-bit:
+>
+> | Closing speed | Strength | Peak | Lasts |
+> |---|---|---|---|
+> | 3 m/s | 0.12 | 0.12 | 68 ms |
+> | 8 m/s | 0.32 | 0.20 | 103 ms |
+> | 15 m/s | 0.60 | 0.43 | 157 ms |
+> | 25 m/s | 1.00 | 0.91 | 386 ms |
+>
+> The test buttons now have a car bump (4 m/s), hit (12 m/s) and crash (25 m/s).

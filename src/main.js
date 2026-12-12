@@ -61,6 +61,7 @@ function shotSliders() {
         { target: r, key: 'pitch', label: 'Pitch (Hz)', min: 30, max: 3000, step: 10 },
         { target: r, key: 'length', label: 'Length (ms)', min: 10, max: 1000, step: 5 },
         { target: r, key: 'noise', label: 'Noise', min: 0, max: 1, step: 0.05 },
+        ...(r.from !== undefined ? [{ target: r, key: 'from', label: 'Plays above strength', min: 0, max: 0.95, step: 0.05 }] : []),
     ]);
     return [
         ...recipe('Sound: landing', s.landing),
@@ -495,7 +496,9 @@ const TESTS = {
     landing: { type: 'landing', speed: 6 }, 'bump stop': { type: 'bumpStop' }, shift: { type: 'shift', from: 2, to: 3 },
     crate: { type: 'impact', against: 'crate', closing: 8 }, barrel: { type: 'impact', against: 'barrel', closing: 8 },
     rock: { type: 'impact', against: 'rock', closing: 8 }, cone: { type: 'impact', against: 'cone', closing: 8 },
-    'car hit': { type: 'impact', against: 'car', closing: 14 },
+    'car bump': { type: 'impact', against: 'car', closing: 4 },
+    'car hit': { type: 'impact', against: 'car', closing: 12 },
+    'car crash': { type: 'impact', against: 'car', closing: 25 },
 };
 for (const [label, event] of Object.entries(TESTS)) {
     const button = document.createElement('button');

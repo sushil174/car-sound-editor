@@ -246,6 +246,7 @@
                 },
                 {
                     "name": "debris",
+                    "from": 0.3,
                     "wave": "square",
                     "pitch": 1800,
                     "drop": 0.9,
@@ -253,7 +254,19 @@
                     "noise": 0.3,
                     "noisePitch": 9000,
                     "metallic": 1,
-                    "level": 0.15
+                    "level": 0.2
+                },
+                {
+                    "name": "boom",
+                    "from": 0.6,
+                    "wave": "triangle",
+                    "pitch": 45,
+                    "drop": 0.5,
+                    "length": 512,
+                    "noise": 0.4,
+                    "noisePitch": 800,
+                    "metallic": 0,
+                    "level": 0.8
                 }
             ]
         }

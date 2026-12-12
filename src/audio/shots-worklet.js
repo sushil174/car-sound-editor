@@ -25,13 +25,19 @@ class ShotsProcessor extends AudioWorkletProcessor {
         this.waiting.sort((a, b) => a.at - b.at);
     }
 
-    #start({ recipe: r, strength: s }) {
+    // Strength 0..1: harder is louder (about 18 dB over the range), longer, deeper and noisier.
+    // A layer with `from` only plays above that strength, growing from nothing.
+    #start({ recipe: r, strength }) {
+        const from = r.from ?? 0;
+        if (strength < from) return;
+        const s = from > 0 ? (strength - from) / (1 - from) : strength;
         if (this.voices.length >= MAX_VOICES) this.voices.shift();
-        const length = r.length / 1000 * (0.5 + 0.5 * s);
         this.voices.push({
-            r, t: 0, length,
-            level: r.level * (0.3 + 0.7 * s),
-            pitch: r.pitch * (1.1 - 0.2 * s),
+            r, t: 0,
+            length: r.length / 1000 * (0.4 + 0.8 * s),
+            level: r.level * (0.12 + 0.88 * s * s),
+            pitch: r.pitch * (1.25 - 0.45 * s),
+            mix: Math.min(1, r.noise * (0.7 + 0.6 * s)),
             phase: 0, lfsr: 1, clock: 0, noise: 1,
         });
     }
@@ -60,7 +66,7 @@ class ShotsProcessor extends AudioWorkletProcessor {
                     v.lfsr = (v.lfsr >> 1) | (bit << 14);
                     v.noise = v.lfsr & 1 ? 1 : -1;
                 }
-                x += v.level * env * ((1 - r.noise) * wave + r.noise * v.noise);
+                x += v.level * env * ((1 - v.mix) * wave + v.mix * v.noise);
                 v.t += 1 / sr;
             }
             this.lp1 += (x - this.lp1) * tone;

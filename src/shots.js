@@ -21,7 +21,8 @@ export function crash(thudPitch, thudLength) {
     return [
         { name: 'thud', wave: 'triangle', pitch: thudPitch, drop: 0.4, length: thudLength, noise: 0.25, noisePitch: 1500, metallic: 0, level: 0.9 },
         { name: 'crunch', wave: 'square', pitch: 260, drop: 0.5, length: 180, noise: 0.85, noisePitch: 5000, metallic: 0, level: 0.6 },
-        { name: 'debris', wave: 'square', pitch: 1800, drop: 0.9, length: 90, noise: 0.3, noisePitch: 9000, metallic: 1, level: 0.15 },
+        { name: 'debris', from: 0.3, wave: 'square', pitch: 1800, drop: 0.9, length: 90, noise: 0.3, noisePitch: 9000, metallic: 1, level: 0.2 },
+        { name: 'boom', from: 0.6, wave: 'triangle', pitch: Math.round(thudPitch * 0.6), drop: 0.5, length: Math.round(thudLength * 1.6), noise: 0.4, noisePitch: 800, metallic: 0, level: 0.8 },
     ];
 }
 
@@ -34,6 +35,11 @@ export const materialOf = (name, vehicle) => (vehicle || VEHICLES.has(name) ? 'v
 
 // Vehicles pushed together hit again every few steps: a crash per quarter second, not a rattle.
 const MERGE = { bumpStop: 0.08, impact: 0.04, 'impact-vehicle': 0.25 };
+// The closing speed (m/s) that counts as the hardest hit: vehicles crash faster than they hit crates.
+const FULL = { vehicle: 25 };
+const FULL_DEFAULT = 12;
+// A hit this many times harder than the one it would merge into plays anyway.
+const HARDER = 1.5;
 
 // Telemetry events into one-shots. Bursts (four bump stops on a landing, a
 // crate hit over several steps) are merged: one sound per type and window.
@@ -51,8 +57,9 @@ export class ShotMaker {
         if (!made) return null;
         const key = made.key;
         const window = MERGE[key] ?? MERGE[event.type] ?? 0;
-        if (window && this.last[key] !== undefined && t - this.last[key] < window && t >= this.last[key]) return null;
-        this.last[key] = t;
+        const last = this.last[key];
+        if (window && last && t - last.t < window && t >= last.t && made.strength < last.strength * HARDER) return null;
+        this.last[key] = { t, strength: made.strength };
         return { recipe: made.recipe, strength: made.strength, label: made.label };
     }
 
@@ -69,7 +76,7 @@ export class ShotMaker {
                 if (e.closing < 1.5) return null;
                 const material = materialOf(e.against, e.vehicle);
                 const recipe = shots.impact[material] ?? DEFAULT_SHOTS.impact[material];
-                return { key: `impact-${material}`, recipe, strength: clamp(e.closing / 12), label: `hit ${e.against} (${material}) ${e.closing} m/s` };
+                return { key: `impact-${material}`, recipe, strength: clamp(e.closing / (FULL[material] ?? FULL_DEFAULT)), label: `hit ${e.against} (${material}) ${e.closing} m/s` };
             }
             case 'rollover':
                 return { key: 'rollover', recipe: shots.impact.metal, strength: 0.8, label: 'rollover' };
