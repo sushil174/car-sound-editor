@@ -1,0 +1,127 @@
+# Step 4: One-shots
+
+**Goal:** the sounds that happen once, at a moment, in the same 8-bit style:
+
+| Event (from the playground's telemetry) | Sound |
+|---|---|
+| `landing` | A thud, deeper, louder and longer the harder it lands |
+| `bumpStop` | A short knock: the suspension bottoming out |
+| `impact` | A hit, by what was hit (its material) and how hard |
+| `shift` | A quick metallic click (the engine's dip comes from the rpm) |
+| `rollover` | A heavy metal hit |
+
+The playground marks all of these (its step 26), so the editor only has to play them: from a recording as the playhead passes them, or live as they arrive.
+
+**Code:**
+- **New:**
+  - [src/audio/shots-worklet.js](../src/audio/shots-worklet.js): plays one-shots, up to 10 at once
+  - [src/audio/Shots.js](../src/audio/Shots.js): it as an audio node
+  - [src/shots.js](../src/shots.js): the default sounds, materials, and events into sounds
+- **Changed:**
+  - [src/sources.js](../src/sources.js): the events a recording's playhead passes; live events queued
+  - [src/main.js](../src/main.js), [index.html](../index.html): the one-shots beside the engine and tyres, test buttons, sliders
+  - [presets/](../presets/): every preset gets a `shots` section
+
+## 1. One voice, many recipes
+
+Every one-shot is the same voice: a tone and a noise burst, sliding down in pitch and dying away. A **recipe** sets it:
+
+| | |
+|---|---|
+| `wave` | `square` (bright) or `triangle` (round, in 16 steps like the engine's rumble) |
+| `pitch`, `drop` | Starting pitch (Hz), and the share of it left at the end: 0.3 falls a lot, 0.8 little |
+| `length` | ms |
+| `noise`, `noisePitch` | Share of noise, and its clock (Hz), which drops with the pitch |
+| `metallic` | 1: the short noise loop, which rings like metal |
+| `level` | |
+
+The level fades as `(1 − t/length)²` after a 2 ms attack, so nothing clicks at the start or the end.
+
+**Strength** (0 to 1, from the event) shapes it:
+- **Louder:** `level × (0.3 + 0.7 × strength)`
+- **Longer:** `length × (0.5 + 0.5 × strength)`
+- **Lower:** `pitch × (1.1 − 0.2 × strength)`, because a big hit is a deeper one
+
+| Event | Strength |
+|---|---|
+| `landing` | `speed / 8`: the speed it came down at, m/s; full at 8 m/s |
+| `impact` | `closing / 12`: the closing speed, m/s. Below 1.5 m/s, none (nudges) |
+| `bumpStop` | 0.6 |
+| `shift`, `rollover` | 1, 0.8 |
+
+## 2. Materials
+
+What was hit is a name in the event (`against`). The name gives a material, and each material has its own recipe:
+
+| Material | Hit by | Recipe |
+|---|---|---|
+| **wood** | crate, box | Square, 320 Hz, halving, 120 ms: a knock |
+| **metal** | barrel, every vehicle, trailer, blade | Square, 420 Hz, barely falling, 300 ms, metallic noise: a clang |
+| **stone** | rock, wall | Triangle, 200 Hz, 180 ms, more noise: a thud |
+| **plastic** | cone | Square, 600 Hz, 70 ms, quiet: a tick |
+
+A name not in the list is metal.
+
+## 3. Bursts merged
+
+The playground reports what happens, step by step, and some of it comes in bursts:
+- **A landing** hits all four bump stops within about 80 ms.
+- **Ploughing through crates** gives an impact every step for several steps.
+
+Played as they come, these would sound like a machine gun. So a sound of the same kind (bump stop; impact of the same material) within a **window** of the last one is dropped: 80 ms for bump stops, 40 ms for impacts. Landings and shifts are never merged.
+
+## 4. When they play
+
+- **A recording:** each frame, the events between the last playhead and this one play. Looping from the end to the start plays both ends. A jump (seeking with the mouse, or a frame over 0.5 s) plays nothing, so dragging across a crash doesn't fire it.
+- **Live:** events are queued as they arrive and played on the next frame.
+- **By hand:** the **Test a sound** buttons play each one: landing, bump stop, shift, crate, barrel, rock, cone, a car hit.
+
+The readout's **last** line names the last sound played, with its cause: `hit crate (wood) 18.26 m/s`.
+
+## 5. Measured
+
+**Each sound rendered offline,** the car's preset. Pitch is from zero crossings over the first and last 20 ms, so it's rough, as the noise is counted too.
+
+| Sound | Strength | Length | Peak | Pitch, start → end |
+|---|---|---|---|---|
+| Landing, 2 m/s | 0.25 | 130 ms | 0.30 | 225 → 175 Hz |
+| Landing, 9 m/s | 1 | 227 ms | 0.59 | 150 → 100 Hz |
+| Bump stop | 0.6 | 37 ms | 0.17 | |
+| Shift | 1 | 19 ms | 0.16 | |
+| Crate, 3 m/s | 0.25 | 60 ms | 0.25 | |
+| Crate, 12 m/s | 1 | 104 ms | 0.49 | |
+| Tank (metal), 14 m/s | 1 | 262 ms | 0.56 | 375 → 300 Hz |
+| Rock, 8 m/s | 0.67 | 127 ms | 0.45 | |
+| Cone, 8 m/s | 0.67 | 46 ms | 0.22 | |
+
+What the table shows:
+- **A harder landing is deeper, louder and longer.**
+- **A harder crate hit is louder and longer.**
+- **Metal rings longest;** plastic is the shortest and quietest.
+- **No NaN values.**
+
+**Merging:** four bump stops at 0, 20, 50 and 100 ms play as 2 sounds: the first, then the one at 100 ms, past the 80 ms window.
+
+**The playground's test drive** (from its step 26: full throttle, a jump, into the tank), played in the editor. It fired 13 sounds, in order:
+
+```
+hit crate (wood) 2.29 m/s | hit crate (wood) 1.57 m/s | landing 6.9 m/s | bump stop | bump stop | shift 1 → 2 |
+hit crate (wood) 18.26 m/s | hit crate (wood) 16.31 m/s | hit tank (metal) 14.6 m/s | hit crate (wood) 13.96 m/s |
+shift 2 → 1 | hit crate (wood) 6.17 m/s | bump stop
+```
+
+The recording has 18 impacts. Merging made them 8 sounds, and the four bump stops on landing became 2.
+
+## Things to try
+
+1. **The test buttons,** one by one, then **Landing** with Pitch 60 and Length 600: a monster truck's slam.
+2. **Metal's level 0:** crash into the tank and hear only the crates.
+3. **A recording on loop with a crash in it,** tuning the hit sounds while it repeats.
+4. **Live: the monster truck off the big jump,** and into the rocks in the off-road park.
+
+## Limits
+
+- **Five events** have sounds. Others in the telemetry (`takeoff`, `righted`) have none yet.
+- **The material is from the name only,** not where or how something was hit: a scrape along a wall is a series of hits.
+- **No splashes:** driving into water has no event of its own yet.
+- **Mono**, like the rest.

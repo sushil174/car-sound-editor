@@ -26,6 +26,15 @@ export class Recording {
         return name;
     }
 
+    // Events passed over since the last call, in play order. A jump (seeking,
+    // or a long frame) passes over nothing.
+    passed(from, to) {
+        const events = this.data.events;
+        if (to >= from && to - from < 0.5) return events.filter((e) => e.t > from && e.t <= to);
+        if (to < from && from - to > this.duration - 0.5) return events.filter((e) => e.t > from || e.t <= to);
+        return [];
+    }
+
     advance(dt) {
         if (!this.playing) return;
         this.t += dt;
@@ -41,10 +50,12 @@ export class Live {
         this.frame = null;
         this.vehicle = null;
         this.frames = 0;
+        this.events = [];
         this.channel = new BroadcastChannel(CHANNEL);
         this.channel.onmessage = ({ data }) => {
             if (data.type === 'frame') { this.frame = data.frame; this.frames++; }
             if (data.type === 'vehicle') this.vehicle = data.name;
+            if (data.type === 'event') this.events.push(data.event);
             if (data.type === 'event' && data.event.type === 'vehicle') this.vehicle = data.event.name;
         };
     }

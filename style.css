@@ -101,6 +101,16 @@ input[type=file] {
     font: inherit;
 }
 
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.buttons button {
+    padding: 3px 6px;
+}
+
 .slider {
     display: grid;
     grid-template-columns: 1fr auto;

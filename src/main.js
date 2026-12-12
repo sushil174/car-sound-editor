@@ -1,6 +1,8 @@
 import { Engine, processorFor } from './audio/Engine.js';
 import { Road } from './audio/Road.js';
 import { DEFAULT_ROAD, SURFACES, roadState, manualRoadState } from './road.js';
+import { Shots } from './audio/Shots.js';
+import { DEFAULT_SHOTS, ShotMaker } from './shots.js';
 import { Recording, Live } from './sources.js';
 import { sliders } from './ui/Sliders.js';
 import { drawSpectrum } from './ui/Spectrum.js';
@@ -20,10 +22,41 @@ let audio = null;     // { ctx, engine, master, analyser }
 let muted = false;
 const now = { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, vehicle: null, note: '', road: null, surface: '-' };
 const road = () => preset.road ?? DEFAULT_ROAD;
+const shots = () => preset.shots ?? DEFAULT_SHOTS;
+const maker = new ShotMaker();
+let lastShot = '-';
 
 function applyPreset() {
     audio?.engine.setPreset(preset);
     audio?.road.setRoad(road());
+    audio?.shots.setShots(shots());
+}
+
+function play(event, t) {
+    const shot = maker.shotFor(event, shots(), t);
+    if (!shot) return;
+    lastShot = shot.label;
+    audio?.shots.fire(shot);
+}
+
+function shotSliders() {
+    const s = shots();
+    const recipe = (title, r) => [
+        title,
+        { target: r, key: 'level', label: 'Level', min: 0, max: 1, step: 0.05 },
+        { target: r, key: 'pitch', label: 'Pitch (Hz)', min: 30, max: 3000, step: 10 },
+        { target: r, key: 'length', label: 'Length (ms)', min: 10, max: 1000, step: 5 },
+        { target: r, key: 'noise', label: 'Noise', min: 0, max: 1, step: 0.05 },
+    ];
+    return [
+        ...recipe('Sound: landing', s.landing),
+        ...recipe('Sound: bump stop', s.bumpStop),
+        ...recipe('Sound: shift', s.shift),
+        ...Object.entries(s.impact).flatMap(([m, r]) => recipe(`Sound: hit ${m}`, r)),
+        'Sounds: output',
+        { target: s, key: 'tone', label: 'Tone (Hz)', min: 500, max: 16000, step: 100 },
+        { target: s, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
+    ];
 }
 
 function roadSliders() {
@@ -83,6 +116,7 @@ function chipSliders() {
         { target: c, key: 'tone', label: 'Tone (softens above, Hz)', min: 500, max: 16000, step: 100 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
         ...roadSliders(),
+        ...shotSliders(),
     ], applyPreset);
 }
 
@@ -117,6 +151,7 @@ function presetSliders() {
         { target: p, key: 'drive', label: 'Drive (saturation)', min: 0.1, max: 8, step: 0.1 },
         { target: p, key: 'volume', label: 'Volume', min: 0, max: 2, step: 0.05 },
         ...roadSliders(),
+        ...shotSliders(),
     ], applyPreset);
 }
 
@@ -179,10 +214,12 @@ async function startAudio() {
     analyser.fftSize = 8192;
     analyser.smoothingTimeConstant = 0.6;
     const tyres = await Road.create(ctx, road());
+    const oneShots = await Shots.create(ctx, shots());
     engine.connect(master).connect(analyser).connect(ctx.destination);
     tyres.connect(master);
+    oneShots.connect(master);
     master.gain.value = muted ? 0 : 1;
-    audio = { ctx, engine, road: tyres, master, analyser };
+    audio = { ctx, engine, road: tyres, shots: oneShots, master, analyser };
     $('start').textContent = 'Pause audio';
     $('start').classList.add('on');
 }
@@ -216,10 +253,13 @@ function tick(dt) {
             road: manualRoadState(manual, road()), surface: manual.surface,
         };
     } else if (mode === 'recording' && recording) {
+        const from = recording.t;
         recording.advance(dt);
+        for (const e of recording.passed(from, recording.t)) play(e, e.t);
         followVehicle(recording.vehicleAt(recording.t));
         state = read(recording.frame, preset.idleRpm);
     } else if (mode === 'live' && live) {
+        for (const e of live.events.splice(0)) play(e, e.t);
         followVehicle(live.vehicle);
         state = read(live.frame, preset.idleRpm) ?? { rpm: preset.idleRpm, throttle: 0, gear: null, speed: 0, note: 'waiting for the playground (press O there)' };
     }
@@ -241,6 +281,7 @@ function drawReadout() {
         `firing    ${firing.toFixed(0)} Hz (${preset.firing.length} cyl)`,
         `surface   ${now.surface}`,
         `squeal    ${now.road ? (now.road.squeal * 100).toFixed(0) : 0}%`,
+        `last      ${lastShot}`,
         ...(mode === 'live' && live ? [`live      ${live.frames} frames`] : []),
         ...(now.note ? [now.note] : []),
     ].join('\n');
@@ -270,6 +311,7 @@ $('file').addEventListener('change', async () => {
     if (!file) return;
     try {
         recording = new Recording(JSON.parse(await file.text()));
+        maker.reset();
         recording.loop = $('loop').checked;
         recording.playing = true;
         now.vehicle = null;
@@ -303,6 +345,18 @@ window.addEventListener('keydown', (e) => {
     }
 });
 seekOnClick($('timeline'), () => (mode === 'recording' ? recording : null));
+const TESTS = {
+    landing: { type: 'landing', speed: 6 }, 'bump stop': { type: 'bumpStop' }, shift: { type: 'shift', from: 2, to: 3 },
+    crate: { type: 'impact', against: 'crate', closing: 8 }, barrel: { type: 'impact', against: 'barrel', closing: 8 },
+    rock: { type: 'impact', against: 'rock', closing: 8 }, cone: { type: 'impact', against: 'cone', closing: 8 },
+    'car hit': { type: 'impact', against: 'car', closing: 14 },
+};
+for (const [label, event] of Object.entries(TESTS)) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.addEventListener('click', () => { maker.reset(); play(event, 0); });
+    $('test').append(button);
+}
 
 fillPresetList();
 presetSliders();
@@ -312,5 +366,6 @@ requestAnimationFrame(frame);
 window.editor = {
     get preset() { return preset; }, get audio() { return audio; }, get now() { return now; },
     presets, startAudio, setMode, choosePreset,
-    loadRecording(data) { recording = new Recording(data); recording.playing = true; now.vehicle = null; },
+    loadRecording(data) { recording = new Recording(data); recording.playing = true; now.vehicle = null; maker.reset(); },
+    get lastShot() { return lastShot; },
 };

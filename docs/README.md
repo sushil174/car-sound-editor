@@ -7,6 +7,7 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [1](01-engine.md) | An engine | One pulse per cylinder firing, through an exhaust pipe and muffler, in an `AudioWorklet`; two presets (monster truck V8, car inline-4); played by hand, from a telemetry recording, or live from the playground |
 | [2](02-chip-engine.md) | An 8-bit engine | Square, triangle and noise voices like an old console's sound chip, kept moving by a chug per firing, wobble and vibrato; 4-bit volumes, low bits and sample rate; the default style now, step 1's kept as "pulse" |
 | [3](03-tyres-and-wind.md) | Tyres and wind | Squeal from sliding, wheelspin and locked wheels; rolling and crunch per surface (asphalt squeals, dirt crunches, mud squishes); wind with speed²; all from the telemetry's wheels |
+| [4](04-one-shots.md) | One-shots | Landing thuds, bump-stop knocks, shift clicks, and hits by material (wood, metal, stone, plastic), scaled by how hard; bursts merged; played as a recording passes them or live; test buttons |
 
 ## Files
 
@@ -19,6 +20,8 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [src/audio/Engine.js](../src/audio/Engine.js) | A worklet as an audio node, picked by the preset's style: rpm and throttle in, sound out (steps 1, 2) |
 | [src/audio/road-worklet.js](../src/audio/road-worklet.js), [Road.js](../src/audio/Road.js) | Tyres and wind: squeal, rolling, crunch, wind (step 3) |
 | [src/road.js](../src/road.js) | A telemetry frame into the tyre sound's inputs; the default surfaces (step 3) |
-| [src/sources.js](../src/sources.js) | A telemetry recording, played back; the live telemetry channel (step 1) |
+| [src/audio/shots-worklet.js](../src/audio/shots-worklet.js), [Shots.js](../src/audio/Shots.js) | One-shots: a pitch-dropping tone and noise burst per recipe (step 4) |
+| [src/shots.js](../src/shots.js) | The one-shot recipes and materials; events into sounds, bursts merged (step 4) |
+| [src/sources.js](../src/sources.js) | A telemetry recording, played back, with the events it passes; the live telemetry channel (steps 1, 4) |
 | [src/ui/Sliders.js](../src/ui/Sliders.js), [Spectrum.js](../src/ui/Spectrum.js), [Timeline.js](../src/ui/Timeline.js) | Sliders, the spectrum view, the recording's timeline with squeal (steps 1, 3) |
 | [presets/](../presets/) | One JSON file per engine; `index.json` lists them, the first for each vehicle is its default (steps 1, 2) |
