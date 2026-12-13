@@ -161,3 +161,7 @@ The recording has 18 impacts. Merging made them 8 sounds, and the four bump stop
 > | stone | rock, wall | a deep **thud**; above 0.3, **grit**. Full strength at 10 m/s. |
 >
 > At 3 m/s and 10 m/s with Car 8-bit, the cone lasts 18 and 124 ms, the barrel 97 and 250 ms, the crate 24 and 85 ms, and the rock 49 and 156 ms. A rollover now uses the vehicle crash at strength 0.6, instead of the metal sound.
+
+## Later change: junk cars
+
+The playground's new `wreck` prop (a junk car, crushed flat by the monster truck's wheels) is in `MATERIALS` as `vehicle`, so hitting or crushing one sounds like a car crash, not a barrel. The crush itself sends one hard hit, the step the car starts going flat.

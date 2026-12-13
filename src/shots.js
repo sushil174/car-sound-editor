@@ -40,7 +40,7 @@ export function crash(thudPitch, thudLength) {
 
 export const layers = (recipe) => [].concat(recipe);
 
-export const MATERIALS = { crate: 'wood', box: 'wood', rock: 'stone', wall: 'stone', cone: 'plastic', barrel: 'metal' };
+export const MATERIALS = { crate: 'wood', box: 'wood', rock: 'stone', wall: 'stone', cone: 'plastic', barrel: 'metal', wreck: 'vehicle' };
 // The playground's vehicle names, for recordings made before impacts said `vehicle`.
 const VEHICLES = new Set(['car', 'tank', 'truck', 'pickup', 'monster', 'tow truck', 'bulldozer', '6x6', 'motorbike', 'tuk-tuk']);
 export const materialOf = (name, vehicle) => (vehicle || VEHICLES.has(name) ? 'vehicle' : MATERIALS[name] ?? 'metal');

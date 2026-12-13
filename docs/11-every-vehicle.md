@@ -39,6 +39,23 @@ Each vehicle was driven in the playground for 3 s at full throttle, with the sou
 
 The engine view also draws these engines: a single cylinder, a twin, and two banks of six.
 
+## Big rig
+
+The playground added a Big rig, a 6×6 truck with no trailer. Its preset, `presets/bigrig.json`, starts as a copy of the Truck's: the same soft diesel thump, with the turbo off. Tune it in the editor like the others.
+
+## Ten more monster trucks
+
+The playground's steps 33 to 35 added ten more, each with a preset to start from. The rocket's jet has no sound of its own yet: its preset is the monster truck's engine.
+
+| Preset | A copy of |
+|---|---|
+| Mini (`mini.json`), Dune racer (`dune.json`), Tricycle (`tricycle.json`) | Car |
+| Muscle car (`muscle.json`), Shark (`shark.json`), Rocket (`rocket.json`) | Monster truck |
+| School bus (`bus.json`), Centipede (`centipede.json`), Locomotive (`locomotive.json`) | Big rig |
+| Tractor (`tractor.json`) | Big rig, with idle 700 and redline 2500 rpm to match its engine |
+
+They sound like what they were copied from until they're tuned.
+
 ## Not yet
 
 Tracks clatter and rattle, and there's no sound for that yet: the tank and bulldozer only get gear whine.
