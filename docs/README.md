@@ -17,6 +17,7 @@ One doc per step, as in the playground. The plan this follows is in the playgrou
 | [11](11-every-vehicle.md) | Every vehicle | A sound-only gearbox for vehicles without one (rpm from speed and throttle, shifts and clicks); 8-bit presets for the motorbike, tuk-tuk, pickup, truck, tow truck, 6x6, tank and bulldozer |
 | [12](12-easier-on-the-ears.md) | Easier on the ears | A master low-pass and compressor on the whole mix; softer firing attacks, less fizz, lower whistles; same loudness with a third less spike and treble |
 | [13](13-thump-engine.md) | The thump engine | The default now, after dropping 8-bit: a kick and a push per firing, ending before the next, through the exhaust pipe; jitter in timing, level and pitch; intake, ticking, grit, presence; on and off throttle differ; a preset per vehicle |
+| [14](14-softer-tyres.md) | Softer tyres | A slide on asphalt was the sharpest sound: its rubber noise is low-passed, its chatter smooth, it eases in with the slide, and every preset's squeal is lower and quieter |
 
 Research: [what makes car sound in games good to listen to](research/car-sound-in-games.md). Written after dropping the 8-bit style, to decide how to rebuild the engine.
 

@@ -1,9 +1,9 @@
 export const DEFAULT_ROAD = {
-    squeal: { level: 0.45, pitch: 1400, tone: 0, warble: 0.35, warbleRate: 28, slipFull: 0.2 },
+    squeal: { level: 0.28, pitch: 840, tone: 0, warble: 0.35, warbleRate: 28, slipFull: 0.2 },
     roll: { level: 0.3, pitch: 1 },
     crunch: { level: 0.6, rate: 4 },
     wind: { level: 0.15 },
-    tone: 5000,
+    tone: 2200,
     volume: 0.6,
     surfaces: {
         asphalt: { roll: 0.5, pitch: 1, crunch: 0, squeal: 1 },

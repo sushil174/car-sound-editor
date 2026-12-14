@@ -16,6 +16,7 @@ class RoadProcessor extends AudioWorkletProcessor {
         this.hiss = 1;
         this.hissLfsr = 1;
         this.hissHp = 0;
+        this.hissLp = 0;
         this.lfsr = 1;
         this.rollClock = 0;
         this.rollValue = 0;
@@ -50,11 +51,13 @@ class RoadProcessor extends AudioWorkletProcessor {
             }
             this.hissHp += (this.hiss - this.hissHp) * (1 - Math.exp(-2 * Math.PI * sq.pitch * 0.5 / sr));
             this.squealPhase = (this.squealPhase + sq.pitch / sr) % 1;
+            this.hissLp += (this.hiss - this.hissHp - this.hissLp) * (1 - Math.exp(-2 * Math.PI * sq.pitch * 1.5 / sr));
             this.judderPhase = (this.judderPhase + sq.warbleRate / sr) % 1;
-            const judder = 1 - sq.warble * (this.judderPhase < 0.5 ? 1 : 0);
+            const judder = 1 - sq.warble * (0.5 - 0.5 * Math.cos(2 * Math.PI * this.judderPhase));
             const toneShare = sq.tone ?? 0.15;
-            const rubber = (1 - toneShare) * (this.hiss - this.hissHp) + toneShare * (this.squealPhase < 0.5 ? 1 : -1);
-            const squeal = rubber * judder * q(sq.level) * now.squeal;
+            const triangle = 4 * Math.abs(this.squealPhase - 0.5) - 1;
+            const rubber = (1 - toneShare) * 1.2 * this.hissLp + toneShare * triangle;
+            const squeal = rubber * judder * q(sq.level) * now.squeal * now.squeal;
 
             this.rollClock += p.roll.pitch * now.rollPitch * (0.2 + speed / 20) * 1000 / sr;
             while (this.rollClock >= 1) {

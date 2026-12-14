@@ -79,8 +79,8 @@
     },
     "road": {
         "squeal": {
-            "level": 0.35,
-            "pitch": 1400,
+            "level": 0.28,
+            "pitch": 840,
             "tone": 0,
             "warble": 0.35,
             "warbleRate": 28,
@@ -97,7 +97,7 @@
         "wind": {
             "level": 0.15
         },
-        "tone": 3000,
+        "tone": 2200,
         "volume": 0.6,
         "surfaces": {
             "asphalt": {
