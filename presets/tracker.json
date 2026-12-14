@@ -1,6 +1,6 @@
 {
-    "name": "Tricycle",
-    "vehicle": "Tricycle",
+    "name": "Track car",
+    "vehicle": "Track car",
     "style": "thump",
     "idleRpm": 800,
     "redline": 6800,
@@ -10,41 +10,57 @@
             0
         ],
         [
+            90,
+            1
+        ],
+        [
             180,
+            1
+        ],
+        [
+            270,
             0
         ],
         [
             360,
+            1
+        ],
+        [
+            450,
             0
         ],
         [
             540,
             0
+        ],
+        [
+            630,
+            1
         ]
     ],
     "thump": {
-        "pitchStart": 500,
-        "pitchEnd": 120,
-        "sweep": 3.5,
-        "decay": 3.5,
+        "pitchStart": 400,
+        "pitchEnd": 100,
+        "sweep": 4.5,
+        "decay": 4.5,
         "click": 0.35,
         "clickTone": 2200,
         "rpmPitch": 0.5,
         "bite": 0.2,
         "jitter": 0.04,
-        "lope": 0.03,
-        "bankDetune": 0,
+        "lope": 0.12,
+        "bankDetune": 0.04,
         "pipe": {
-            "length": 1.4,
-            "bankOffset": 0,
-            "feedback": 0.45,
+            "length": 1.6,
+            "bankOffset": 0.4,
+            "feedback": 0.5,
             "damping": 0.3
         },
-        "grit": 0.2,
-        "gritLoad": 0.5,
+        "grit": 0.4,
+        "gritLoad": 0.8,
         "intake": {
-            "level": 0.12,
-            "tone": 600
+            "level": 0.2,
+            "tone": 500
         },
         "mechanical": {
             "level": 0.03,
@@ -52,30 +68,34 @@
         },
         "offLoad": 0.35,
         "offTone": 0.55,
-        "burble": 0.2,
-        "presence": 0.6,
-        "presenceTone": 1200,
-        "tone": 2600,
+        "burble": 0.5,
+        "presence": 0.5,
+        "presenceTone": 1000,
+        "tone": 2400,
         "accent": [
             1,
-            0.85,
-            0.95,
-            0.8
+            0.5,
+            0.8,
+            1,
+            0.55,
+            0.9,
+            1,
+            0.6
         ],
         "shape": 2.5,
-        "body": 0.7,
-        "bodyLength": 6,
+        "body": 1,
+        "bodyLength": 8,
         "idleLevel": 0.6
     },
-    "volume": 0.339,
+    "volume": 0.414,
     "turbo": {
         "level": 0,
-        "spool": 0.9,
+        "spool": 0.8,
         "boostRpm": 2500,
-        "minPitch": 700,
+        "minPitch": 600,
         "pitch": 2600,
-        "blowOff": 0.6,
-        "blowOffLength": 350,
+        "blowOff": 0,
+        "blowOffLength": 300,
         "flutter": 0
     },
     "supercharger": {
@@ -84,24 +104,24 @@
     },
     "gearWhine": {
         "level": 0,
-        "pitch": 900,
+        "pitch": 500,
         "reverse": 2
     },
     "road": {
         "squeal": {
             "level": 0.35,
-            "pitch": 1400,
+            "pitch": 900,
             "tone": 0,
             "warble": 0.35,
-            "warbleRate": 28,
+            "warbleRate": 22,
             "slipFull": 0.2
         },
         "roll": {
-            "level": 0.3,
-            "pitch": 1
+            "level": 0.4,
+            "pitch": 0.6
         },
         "crunch": {
-            "level": 0.6,
+            "level": 0.8,
             "rate": 4
         },
         "wind": {
@@ -177,19 +197,19 @@
         "volume": 0.8,
         "landing": {
             "wave": "triangle",
-            "pitch": 150,
+            "pitch": 110,
             "drop": 0.3,
-            "length": 260,
+            "length": 340,
             "noise": 0.35,
             "noisePitch": 2000,
             "metallic": 0,
-            "level": 0.9
+            "level": 1
         },
         "bumpStop": {
             "wave": "square",
-            "pitch": 180,
+            "pitch": 130,
             "drop": 0.5,
-            "length": 60,
+            "length": 80,
             "noise": 0.3,
             "noisePitch": 3000,
             "metallic": 0,
@@ -309,9 +329,9 @@
                 {
                     "name": "thud",
                     "wave": "triangle",
-                    "pitch": 110,
+                    "pitch": 75,
                     "drop": 0.4,
-                    "length": 250,
+                    "length": 320,
                     "noise": 0.25,
                     "noisePitch": 1500,
                     "metallic": 0,
@@ -344,9 +364,9 @@
                     "name": "boom",
                     "from": 0.6,
                     "wave": "triangle",
-                    "pitch": 66,
+                    "pitch": 45,
                     "drop": 0.5,
-                    "length": 400,
+                    "length": 512,
                     "noise": 0.4,
                     "noisePitch": 800,
                     "metallic": 0,

@@ -43,14 +43,14 @@ The engine view also draws these engines: a single cylinder, a twin, and two ban
 
 The playground added a Big rig, a 6×6 truck with no trailer. Its preset, `presets/bigrig.json`, starts as a copy of the Truck's: the same soft diesel thump, with the turbo off. Tune it in the editor like the others.
 
-## Ten more monster trucks
+## Twelve more monster trucks
 
-The playground's steps 33 to 35 added ten more, each with a preset to start from. The rocket's jet has no sound of its own yet: its preset is the monster truck's engine.
+The playground's steps 33 to 37 added twelve more, each with a preset to start from (step 37 took the tricycle and its preset out again). The rocket's jet has no sound of its own yet: its preset is the monster truck's engine.
 
 | Preset | A copy of |
 |---|---|
-| Mini (`mini.json`), Dune racer (`dune.json`), Tricycle (`tricycle.json`) | Car |
-| Muscle car (`muscle.json`), Shark (`shark.json`), Rocket (`rocket.json`) | Monster truck |
+| Mini (`mini.json`), Dune racer (`dune.json`) | Car |
+| Muscle car (`muscle.json`), Shark (`shark.json`), Rocket (`rocket.json`), Roller (`roller.json`), Track car (`tracker.json`), Quad track (`quadtrack.json`) | Monster truck |
 | School bus (`bus.json`), Centipede (`centipede.json`), Locomotive (`locomotive.json`) | Big rig |
 | Tractor (`tractor.json`) | Big rig, with idle 700 and redline 2500 rpm to match its engine |
 
